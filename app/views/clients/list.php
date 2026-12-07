@@ -26,6 +26,9 @@
         <input type="submit" value="Valider">
         <a href="/clients">Reinitialiser</a>
     </form>
+    <?php if ($peutSupprimer) { ?>
+        <p><a href="/clients/create">Nouveau client</a></p>
+    <?php } ?>
     <?php
     function lienTri($colonne, $label, $tri, $ordre, $filtres, $nbParPage)
     {
@@ -55,6 +58,7 @@
                 <td><?= htmlspecialchars($cli['email'] ?? '') ?></td>
                 <?php if ($peutSupprimer) { ?>
                     <td>
+                        <a href="/clients/<?= (int) $cli['id'] ?>/edit">Modifier</a>
                         <form action="/clients/<?= (int) $cli['id'] ?>/delete" method="POST">
                             <input type="submit" value="Supprimer">
                         </form>
