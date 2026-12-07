@@ -53,9 +53,9 @@
 
         <?php foreach ($clients as $cli) { ?>
             <tr>
-                <td><?= $cli['nom'] ?></td>
-                <td><?= $cli['telephone'] ?></td>
-                <td><?= $cli['email'] ?></td>
+                <td><?= htmlspecialchars($cli['nom']) ?></td>
+                <td><?= htmlspecialchars($cli['telephone'] ?? '') ?></td>
+                <td><?= htmlspecialchars($cli['email'] ?? '') ?></td>
                 <?php if ($peutSupprimer) { ?>
                     <td>
                         <form action="/clients/<?= (int) $cli['id'] ?>/delete" method="POST">
