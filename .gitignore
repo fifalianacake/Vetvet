@@ -1,0 +1,8 @@
+vendor/
+app/config/config.php
+app/cache/*
+!app/cache/.gitkeep
+app/log/*
+!app/log/.gitkeep
+.vagrant/
+.DS_Store
