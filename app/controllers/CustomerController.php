@@ -119,7 +119,7 @@ class CustomerController
     public function showEdit($id)
     {
         $model = new CustomerModel(Flight::db());
-        $client = $model->findById($id);
+        $client = $model->find($id);
         if ($client === null) {
             $this->app->notFound();
             return;
@@ -139,7 +139,7 @@ class CustomerController
     public function edit($id)
     {
         $model = new CustomerModel(Flight::db());
-        if ($model->findById($id) === null) {
+        if ($model->find($id) === null) {
             $this->app->notFound();
             return;
         }

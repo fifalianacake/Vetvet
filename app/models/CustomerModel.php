@@ -110,13 +110,6 @@ class CustomerModel
         $stmt->bindValue(':email', $donnees['email'] !== '' ? $donnees['email'] : null);
         $stmt->execute();
     }
-    public function findById($id)
-    {
-        $stmt = $this->db->prepare("SELECT * FROM Customer WHERE id = ? AND deleted_at IS NULL");
-        $stmt->execute([(int) $id]);
-        $client = $stmt->fetch(\PDO::FETCH_ASSOC);
-        return $client !== false ? $client : null;
-    }
     public function modifier($id, $donnees)
     {
         $stmt = $this->db->prepare("UPDATE Customer SET nom = :nom, telephone = :telephone, email = :email
