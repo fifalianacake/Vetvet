@@ -64,6 +64,7 @@ $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"
 			</nav>
 		<?php } ?>
 
+		<?php $this->render('partials/flash') ?>
 		<?= $contenu ?>
 	</main>
 </body>

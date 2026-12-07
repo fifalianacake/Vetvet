@@ -35,6 +35,13 @@
         return '<a href="' . htmlspecialchars($url) . '">' . $label . $fleche . '</a>';
     }
     ?>
+    <?php if ($totalPages == 0) { ?>
+        <?php if (implode('', $filtres) === '') { ?>
+            <p>Aucun client pour le moment. Ajoutez votre premier propriétaire.</p>
+        <?php } else { ?>
+            <p>Aucun client ne correspond à votre recherche. <a href="/clients">Réinitialiser les filtres</a></p>
+        <?php } ?>
+    <?php } else { ?>
     <table>
         <tr>
             <th><?= lienTri('nom', 'Nom', $tri, $ordre, $filtres, $nbParPage) ?></th>
@@ -62,6 +69,7 @@
             </tr>
         <?php } ?>
     </table>
+    <?php } ?>
 
     <?php $filtresUrl = '&' . http_build_query($filtres) . '&tri=' . $tri . '&ordre=' . $ordre; ?>
     <?php if ($totalPages > 1): ?>
