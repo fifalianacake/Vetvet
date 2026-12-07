@@ -3,7 +3,7 @@
 namespace app\controllers;
 
 use app\models\CustomerModel;
-use app\models\MessagesModel;
+use app\middlewares\RoleMiddleware;
 use Flight;
 use flight\Engine;
 
@@ -35,10 +35,21 @@ class CustomerController
             'clients' => $clients,
             'pageActuelle' => $page,
             'totalPages' => $totalPages,
-            'nbParPage' => $limit
+            'nbParPage' => $limit,
+            'peutSupprimer' => in_array($this->app->get('user')['role'], RoleMiddleware::GESTION, true)
         ]);
 
 
+    }
+
+    public function delete($id)
+    {
+        $model = new CustomerModel(Flight::db());
+        if (!$model->supprimer($id)) {
+            $this->app->notFound();
+            return;
+        }
+        $this->app->redirect('/clients');
     }
 
 }

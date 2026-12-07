@@ -24,6 +24,9 @@
             <th>Nom</th>
             <th>Telephone</th>
             <th>Email</th>
+            <?php if ($peutSupprimer) { ?>
+                <th>Action</th>
+            <?php } ?>
         </tr>
 
         <?php foreach ($clients as $cli) { ?>
@@ -31,6 +34,13 @@
                 <td><?= $cli['nom'] ?></td>
                 <td><?= $cli['telephone'] ?></td>
                 <td><?= $cli['email'] ?></td>
+                <?php if ($peutSupprimer) { ?>
+                    <td>
+                        <form action="/clients/<?= (int) $cli['id'] ?>/delete" method="POST">
+                            <input type="submit" value="Supprimer">
+                        </form>
+                    </td>
+                <?php } ?>
 
             </tr>
         <?php } ?>
