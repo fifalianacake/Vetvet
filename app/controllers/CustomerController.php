@@ -27,15 +27,22 @@ class CustomerController
 
         $offset = ($page - 1) * $limit;
 
-        $clients = $model->listPaginee($limit, $offset);
-        $totalClients = $model->countAll();
+        $filtres = [
+            'nom' => $_GET['nom'] ?? '',
+            'telephone' => $_GET['telephone'] ?? '',
+            'email' => $_GET['email'] ?? ''
+        ];
+
+        $clients = $model->listFiltree($filtres, $limit, $offset);
+        $totalClients = $model->countFiltree($filtres);
         $totalPages = ceil($totalClients / $limit);
 
         Flight::render('clients/list', [
             'clients' => $clients,
             'pageActuelle' => $page,
             'totalPages' => $totalPages,
-            'nbParPage' => $limit
+            'nbParPage' => $limit,
+            'filtres' => $filtres
         ]);
 
 
