@@ -4,6 +4,9 @@ namespace app\controllers;
 
 use app\models\CustomerModel;
 use app\middlewares\RoleMiddleware;
+use app\utils\Flash;
+use app\utils\Journal;
+use PDOException;
 use Flight;
 use flight\Engine;
 
@@ -67,12 +70,9 @@ class CustomerController
         }
         $factures = $model->factures($id);
         $user = $this->app->get('user');
-        $erreur = $_SESSION['flash'] ?? null;
-        unset($_SESSION['flash']);
 
         $this->app->render('clients/detail', [
             'client' => $client,
-            'erreur' => $erreur,
             'factures' => $factures,
             'totalDepense' => array_sum(array_column($factures, 'prix_total')),
             'derniereVisite' => $factures[0]['date'] ?? null,
@@ -84,20 +84,30 @@ class CustomerController
     public function delete($id)
     {
         $model = new CustomerModel(Flight::db());
-        if ($model->find($id) === null) {
-            $this->app->notFound();
-            return;
-        }
+        try {
+            $client = $model->find($id);
+            if ($client === null) {
+                $this->app->notFound();
+                return;
+            }
 
-        $nbFactures = count($model->factures($id));
-        if ($nbFactures > 0) {
-            $_SESSION['flash'] = 'Ce client a ' . $nbFactures . ' facture' . ($nbFactures > 1 ? 's' : '')
-                . ', il ne peut pas être supprimé.';
+            $nbFactures = count($model->factures($id));
+            if ($nbFactures > 0) {
+                Flash::erreur('Ce client a ' . $nbFactures . ' facture' . ($nbFactures > 1 ? 's' : '')
+                    . ', il ne peut pas être supprimé.');
+                $this->app->redirect('/clients/' . (int) $id);
+                return;
+            }
+
+            $model->supprimer($id);
+        } catch (PDOException $e) {
+            Journal::erreur($e);
+            Flash::erreur('Le client n’a pas pu être supprimé. Réessayez dans un instant.');
             $this->app->redirect('/clients/' . (int) $id);
             return;
         }
 
-        $model->supprimer($id);
+        Flash::succes('Client ' . $client['nom'] . ' supprimé');
         $this->app->redirect('/clients');
     }
 

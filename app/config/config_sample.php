@@ -84,6 +84,12 @@ return [
 	// ],
 
 	/**************************************
+	 *           Environnement            *
+	 **************************************/
+	// true : aucune trace ni requête SQL à l'écran, page 500 avec une référence.
+	'production' => false,
+
+	/**************************************
 	 *         Authentification           *
 	 **************************************/
 	'auth' => [

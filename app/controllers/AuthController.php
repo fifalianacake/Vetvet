@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\UserModel;
+use app\utils\Flash;
 use flight\Engine;
 use PDOException;
 
@@ -73,7 +74,7 @@ class AuthController
 			return;
 		}
 
-		$_SESSION['flash'] = 'Votre compte est créé. Vous pouvez vous connecter.';
+		Flash::succes('Votre compte est créé. Vous pouvez vous connecter.');
 		$this->rediriger('/login');
 	}
 
@@ -189,10 +190,7 @@ class AuthController
 	
 	private function page(string $vue, string $titre, array $data = []): void
 	{
-		$flash = $_SESSION['flash'] ?? null;
-		unset($_SESSION['flash']);
-
-		$data += ['erreurs' => [], 'anciens' => [], 'erreur' => null, 'flash' => $flash];
+		$data += ['erreurs' => [], 'anciens' => [], 'erreur' => null];
 		$this->app->render($vue, $data, 'contenu');
 		$this->app->render('layout', ['titre' => $titre, 'user' => null]);
 	}

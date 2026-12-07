@@ -5,6 +5,7 @@ use app\controllers\AuthController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
+use app\utils\Journal;
 use flight\Engine;
 use flight\net\Router;
 
@@ -21,6 +22,22 @@ $app->map('notFound', function () use ($app) {
 		'contenu' => $view->fetch('errors/404'),
 	]);
 	$app->halt(404, $page);
+});
+
+// Page 500 sans SQL ni trace : le détail va dans app/log/erreurs.log.
+$app->map('error', function (Throwable $e) use ($app) {
+	$reference = Journal::erreur($e);
+	try {
+		$view = $app->view();
+		$page = $view->fetch('layout', [
+			'titre'   => 'Erreur',
+			'user'    => $app->get('user'),
+			'contenu' => $view->fetch('errors/500', ['reference' => $reference]),
+		]);
+	} catch (Throwable $t) {
+		$page = 'Une erreur est survenue. Référence : ' . $reference;
+	}
+	$app->response()->cache(0)->clearBody()->status(500)->write($page)->send();
 });
 
 $router->group('', function (Router $router) use ($app) {

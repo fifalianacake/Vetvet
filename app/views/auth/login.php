@@ -1,7 +1,6 @@
 <?php
 /**
  * @var string|null $erreur
- * @var string|null $flash
  * @var array<string,string> $anciens
  */
 
@@ -10,11 +9,8 @@
 <section class="carte">
 	<h1>Connexion</h1>
 
-	<?php if ($flash) { ?>
-		<p class="message message-succes" role="status"><?= htmlspecialchars($flash) ?></p>
-	<?php } ?>
 	<?php if ($erreur) { ?>
-		<p class="message message-erreur" role="alert"><?= htmlspecialchars($erreur) ?></p>
+		<p class="message message-erreur" role="alert"><span aria-hidden="true">✕</span> <?= htmlspecialchars($erreur) ?></p>
 	<?php } ?>
 
 	<form method="post" action="/login" novalidate>

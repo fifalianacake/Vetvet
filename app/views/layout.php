@@ -30,6 +30,7 @@
 		<?php } ?>
 	</header>
 	<main>
+		<?php $this->render('partials/flash') ?>
 		<?= $contenu ?>
 	</main>
 </body>

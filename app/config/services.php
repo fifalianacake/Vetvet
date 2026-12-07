@@ -76,7 +76,13 @@ $app->set('auth', $config['auth'] ?? []);
  *
  * For more options, see https://tracy.nette.org/en/configuration
  **********************************************/
-Debugger::enable(); // Auto-detects environment
+if (($config['production'] ?? false) === true) {
+	Debugger::enable(Debugger::Production);
+	Debugger::$showBar = false; // sinon l'extension Tracy de Flight reprend la gestion des erreurs
+	$app->set('flight.handle_errors', true); // erreurs traitées par $app->map('error') dans routes.php
+} else {
+	Debugger::enable(); // Auto-detects environment
+}
 // Debugger::enable(Debugger::Development); // Explicitly set environment
 // Debugger::enable('23.75.345.200'); // Restrict debug bar to specific IPs
 Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log'; // Log directory

@@ -18,7 +18,7 @@ $attrErreur = function (string $champ) use ($erreurs): string {
 	<h1>Inscription</h1>
 
 	<?php if ($erreurs) { ?>
-		<p class="message message-erreur" role="alert">Le formulaire contient des erreurs.</p>
+		<p class="message message-erreur" role="alert"><span aria-hidden="true">✕</span> Le formulaire contient des erreurs.</p>
 	<?php } ?>
 
 	<form method="post" action="/register" novalidate>
