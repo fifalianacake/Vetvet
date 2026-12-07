@@ -1,48 +1,33 @@
-<!DOCTYPE html>
-<html lang="fr">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vetvet - Nouveau client</title>
-</head>
-
-<body>
+<section class="carte">
     <h1>Nouveau client</h1>
 
     <?php if (count($erreurs) > 0) { ?>
-        <p style="color: red;">Le formulaire contient des erreurs.</p>
+        <p class="message message-erreur" role="alert">Le formulaire contient des erreurs.</p>
     <?php } ?>
 
     <!-- novalidate : on laisse le serveur faire toute la validation -->
     <form action="/clients/create" method="POST" novalidate>
-        <p>
-            <label for="nom">Nom *</label><br>
-            <input type="text" id="nom" name="nom" value="<?= htmlspecialchars($anciens['nom']) ?>">
-            <?php if (isset($erreurs['nom'])) { ?>
-                <br><span style="color: red;"><?= htmlspecialchars($erreurs['nom']) ?></span>
-            <?php } ?>
-        </p>
+        <label for="nom">Nom *</label>
+        <input type="text" id="nom" name="nom" value="<?= htmlspecialchars($anciens['nom']) ?>">
+        <?php if (isset($erreurs['nom'])) { ?>
+            <p class="erreur-champ"><?= htmlspecialchars($erreurs['nom']) ?></p>
+        <?php } ?>
 
-        <p>
-            <label for="telephone">Telephone</label><br>
-            <input type="text" id="telephone" name="telephone" value="<?= htmlspecialchars($anciens['telephone']) ?>">
-            <?php if (isset($erreurs['telephone'])) { ?>
-                <br><span style="color: red;"><?= htmlspecialchars($erreurs['telephone']) ?></span>
-            <?php } ?>
-        </p>
+        <label for="telephone">Telephone</label>
+        <input type="text" id="telephone" name="telephone" value="<?= htmlspecialchars($anciens['telephone']) ?>">
+        <?php if (isset($erreurs['telephone'])) { ?>
+            <p class="erreur-champ"><?= htmlspecialchars($erreurs['telephone']) ?></p>
+        <?php } ?>
 
-        <p>
-            <label for="email">Email</label><br>
-            <input type="email" id="email" name="email" value="<?= htmlspecialchars($anciens['email']) ?>">
-            <?php if (isset($erreurs['email'])) { ?>
-                <br><span style="color: red;"><?= htmlspecialchars($erreurs['email']) ?></span>
-            <?php } ?>
-        </p>
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="<?= htmlspecialchars($anciens['email']) ?>">
+        <?php if (isset($erreurs['email'])) { ?>
+            <p class="erreur-champ"><?= htmlspecialchars($erreurs['email']) ?></p>
+        <?php } ?>
 
-        <input type="submit" value="Enregistrer">
-        <a href="/clients">Annuler</a>
+        <p class="actions">
+            <button type="submit" class="bouton"><i class="bi bi-check-lg"></i> Enregistrer</button>
+            <a class="bouton bouton-discret" href="/clients"><i class="bi bi-arrow-left"></i> Retour à la liste</a>
+        </p>
     </form>
-</body>
-
-</html>
+</section>

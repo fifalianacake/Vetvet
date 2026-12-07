@@ -1,15 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
+<section class="carte carte-large">
+    <div class="titre-page">
+        <h1>Clients</h1>
+        <?php if ($peutSupprimer) { ?>
+            <a class="bouton" href="/clients/create"><i class="bi bi-person-plus"></i> Nouveau client</a>
+        <?php } ?>
+    </div>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vetvet - Liste Clients</title>
-</head>
-
-<body>
-
-    <form action="/clients" method="GET">
+    <form action="/clients" method="GET" class="filtres">
         <input type="hidden" name="page" value="1">
         <input type="hidden" name="tri" value="<?= $tri ?>">
         <input type="hidden" name="ordre" value="<?= $ordre ?>">
@@ -23,12 +20,9 @@
             <option value="10" <?= $nbParPage == 10 ? 'selected' : '' ?>>10</option>
             <option value="20" <?= $nbParPage == 20 ? 'selected' : '' ?>>20</option>
         </select>
-        <input type="submit" value="Valider">
-        <a href="/clients">Reinitialiser</a>
+        <button type="submit" class="bouton"><i class="bi bi-search"></i> Valider</button>
+        <a class="bouton bouton-discret" href="/clients"><i class="bi bi-x-circle"></i> Reinitialiser</a>
     </form>
-    <?php if ($peutSupprimer) { ?>
-        <p><a href="/clients/create">Nouveau client</a></p>
-    <?php } ?>
     <?php
     function lienTri($colonne, $label, $tri, $ordre, $filtres, $nbParPage)
     {
@@ -41,7 +35,7 @@
         return '<a href="' . htmlspecialchars($url) . '">' . $label . $fleche . '</a>';
     }
     ?>
-    <table border="1">
+    <table>
         <tr>
             <th><?= lienTri('nom', 'Nom', $tri, $ordre, $filtres, $nbParPage) ?></th>
             <th><?= lienTri('telephone', 'Telephone', $tri, $ordre, $filtres, $nbParPage) ?></th>
@@ -57,10 +51,10 @@
                 <td><?= htmlspecialchars($cli['telephone'] ?? '') ?></td>
                 <td><?= htmlspecialchars($cli['email'] ?? '') ?></td>
                 <?php if ($peutSupprimer) { ?>
-                    <td>
-                        <a href="/clients/<?= (int) $cli['id'] ?>/edit">Modifier</a>
+                    <td class="actions-ligne">
+                        <a href="/clients/<?= (int) $cli['id'] ?>/edit"><i class="bi bi-pencil"></i> Modifier</a>
                         <form action="/clients/<?= (int) $cli['id'] ?>/delete" method="POST">
-                            <input type="submit" value="Supprimer">
+                            <button type="submit" class="bouton-lien"><i class="bi bi-trash"></i> Supprimer</button>
                         </form>
                     </td>
                 <?php } ?>
@@ -71,20 +65,20 @@
 
     <?php $filtresUrl = '&' . http_build_query($filtres) . '&tri=' . $tri . '&ordre=' . $ordre; ?>
     <?php if ($totalPages > 1): ?>
-        <?php if ($pageActuelle > 1): ?>
-            <a href="/clients?page=<?= $pageActuelle - 1 ?>&nb_par_page=<?= $nbParPage ?><?= $filtresUrl ?>">Précédent</a>
-        <?php endif; ?>
+        <nav class="pagination" aria-label="Pagination">
+            <?php if ($pageActuelle > 1): ?>
+                <a href="/clients?page=<?= $pageActuelle - 1 ?>&nb_par_page=<?= $nbParPage ?><?= $filtresUrl ?>"><i class="bi bi-chevron-left"></i> Précédent</a>
+            <?php endif; ?>
 
-        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-            <a href="/clients?page=<?= $i ?>&nb_par_page=<?= $nbParPage ?><?= $filtresUrl ?>">
-                <?= $i ?>
-            </a>
-        <?php endfor; ?>
+            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                <a href="/clients?page=<?= $i ?>&nb_par_page=<?= $nbParPage ?><?= $filtresUrl ?>"<?= $i == $pageActuelle ? ' class="actif" aria-current="page"' : '' ?>>
+                    <?= $i ?>
+                </a>
+            <?php endfor; ?>
 
-        <?php if ($pageActuelle < $totalPages): ?>
-            <a href="/clients?page=<?= $pageActuelle + 1 ?>&nb_par_page=<?= $nbParPage ?><?= $filtresUrl ?>">Suivant</a>
-        <?php endif; ?>
+            <?php if ($pageActuelle < $totalPages): ?>
+                <a href="/clients?page=<?= $pageActuelle + 1 ?>&nb_par_page=<?= $nbParPage ?><?= $filtresUrl ?>">Suivant <i class="bi bi-chevron-right"></i></a>
+            <?php endif; ?>
+        </nav>
     <?php endif; ?>
-</body>
-
-</html>
+</section>

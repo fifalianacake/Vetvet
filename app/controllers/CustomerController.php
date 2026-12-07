@@ -43,7 +43,7 @@ class CustomerController
         $totalClients = $model->countFiltree($filtres);
         $totalPages = ceil($totalClients / $limit);
 
-        Flight::render('clients/list', [
+        $this->page('clients/list', 'Clients', [['Clients', null]], [
             'clients' => $clients,
             'pageActuelle' => $page,
             'totalPages' => $totalPages,
@@ -71,20 +71,19 @@ class CustomerController
         $erreur = $_SESSION['flash'] ?? null;
         unset($_SESSION['flash']);
 
-        $this->app->render('clients/detail', [
+        $this->page('clients/detail', $client['nom'], [['Clients', '/clients'], [$client['nom'], null]], [
             'client' => $client,
             'erreur' => $erreur,
             'factures' => $factures,
             'totalDepense' => array_sum(array_column($factures, 'prix_total')),
             'derniereVisite' => $factures[0]['date'] ?? null,
             'peutSupprimer' => in_array($user['role'], RoleMiddleware::GESTION, true)
-        ], 'contenu');
-        $this->app->render('layout', ['titre' => $client['nom'], 'user' => $user]);
+        ]);
     }
 
     public function showCreate()
     {
-        Flight::render('clients/create', [
+        $this->page('clients/create', 'Nouveau client', [['Clients', '/clients'], ['Nouveau client', null]], [
             'erreurs' => [],
             'anciens' => ['nom' => '', 'telephone' => '', 'email' => '']
         ]);
@@ -105,7 +104,7 @@ class CustomerController
 
         if (count($erreurs) > 0) {
             $this->app->response()->status(422);
-            Flight::render('clients/create', [
+            $this->page('clients/create', 'Nouveau client', [['Clients', '/clients'], ['Nouveau client', null]], [
                 'erreurs' => $erreurs,
                 'anciens' => $donnees
             ]);
@@ -125,7 +124,7 @@ class CustomerController
             return;
         }
 
-        Flight::render('clients/edit', [
+        $this->page('clients/edit', 'Modifier ' . $client['nom'], $this->filModification($id, $client['nom']), [
             'id' => (int) $id,
             'erreurs' => [],
             'anciens' => [
@@ -139,7 +138,8 @@ class CustomerController
     public function edit($id)
     {
         $model = new CustomerModel(Flight::db());
-        if ($model->find($id) === null) {
+        $client = $model->find($id);
+        if ($client === null) {
             $this->app->notFound();
             return;
         }
@@ -155,7 +155,7 @@ class CustomerController
 
         if (count($erreurs) > 0) {
             $this->app->response()->status(422);
-            Flight::render('clients/edit', [
+            $this->page('clients/edit', 'Modifier ' . $client['nom'], $this->filModification($id, $client['nom']), [
                 'id' => (int) $id,
                 'erreurs' => $erreurs,
                 'anciens' => $donnees
@@ -185,6 +185,23 @@ class CustomerController
 
         $model->supprimer($id);
         $this->app->redirect('/clients');
+    }
+
+    // Affiche une vue dans le layout (menu + fil d'Ariane)
+    private function page($vue, $titre, $filAriane, $data)
+    {
+        $this->app->render($vue, $data, 'contenu');
+        $this->app->render('layout', [
+            'titre' => $titre,
+            'user' => $this->app->get('user'),
+            'filAriane' => $filAriane
+        ]);
+    }
+
+    // Fil d'Ariane des pages de modification : Clients > Nom du client > Modifier
+    private function filModification($id, $nom)
+    {
+        return [['Clients', '/clients'], [$nom, '/clients/' . (int) $id], ['Modifier', null]];
     }
 
 }

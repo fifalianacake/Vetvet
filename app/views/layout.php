@@ -5,9 +5,17 @@
  * @var string $titre
  * @var string $contenu HTML de la page, déjà rendu
  * @var array<string,mixed>|null $user compte connecté, null pour un visiteur
+ * @var array<int,array{0:string,1:?string}> $filAriane (facultatif) [libellé, url] ; url null = page actuelle
  */
 
+use app\middlewares\RoleMiddleware;
 
+$filAriane = $filAriane ?? [];
+$chemin = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$peutGerer = !empty($user) && in_array($user['role'], RoleMiddleware::GESTION, true);
+
+// Classe "actif" sur l'entrée du menu correspondant à la page courante
+$actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"' : '';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -15,6 +23,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?= htmlspecialchars($titre) ?> · VetVet</title>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 	<link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
@@ -22,14 +31,39 @@
 		<a class="marque" href="/">VetVet</a>
 		<?php if (!empty($user)) { ?>
 			<div class="session">
-				<span><?= htmlspecialchars($user['nom']) ?> · <?= htmlspecialchars($user['role']) ?></span>
+				<span><i class="bi bi-person-circle"></i> <?= htmlspecialchars($user['nom']) ?> · <?= htmlspecialchars($user['role']) ?></span>
 				<form method="post" action="/logout">
-					<button type="submit" class="bouton bouton-discret">Se déconnecter</button>
+					<button type="submit" class="bouton bouton-discret"><i class="bi bi-box-arrow-right"></i> Se déconnecter</button>
 				</form>
 			</div>
 		<?php } ?>
 	</header>
+
+	<?php if (!empty($user)) { ?>
+		<nav class="menu" aria-label="Menu principal">
+			<a href="/"<?= $actif($chemin === '/') ?>><i class="bi bi-house"></i> Accueil</a>
+			<a href="/clients"<?= $actif(str_starts_with($chemin, '/clients') && $chemin !== '/clients/create') ?>><i class="bi bi-people"></i> Clients</a>
+			<?php if ($peutGerer) { ?>
+				<a href="/clients/create"<?= $actif($chemin === '/clients/create') ?>><i class="bi bi-person-plus"></i> Nouveau client</a>
+			<?php } ?>
+		</nav>
+	<?php } ?>
+
 	<main>
+		<?php if ($filAriane !== []) { ?>
+			<nav class="fil-ariane" aria-label="Fil d'Ariane">
+				<a href="/"><i class="bi bi-house"></i></a>
+				<?php foreach ($filAriane as [$libelle, $url]) { ?>
+					<i class="bi bi-chevron-right separateur"></i>
+					<?php if ($url !== null) { ?>
+						<a href="<?= htmlspecialchars($url) ?>"><?= htmlspecialchars($libelle) ?></a>
+					<?php } else { ?>
+						<span aria-current="page"><?= htmlspecialchars($libelle) ?></span>
+					<?php } ?>
+				<?php } ?>
+			</nav>
+		<?php } ?>
+
 		<?= $contenu ?>
 	</main>
 </body>

@@ -28,7 +28,9 @@ $id = (int) $client['id'];
 	</dl>
 
 	<p class="actions">
-		<a class="bouton" href="/clients/<?= $id ?>/edit">Modifier</a>
+		<?php if ($peutSupprimer) { ?>
+			<a class="bouton" href="/clients/<?= $id ?>/edit"><i class="bi bi-pencil"></i> Modifier</a>
+		<?php } ?>
 		<a class="bouton" href="/factures/new?customer_id=<?= $id ?>">Nouvelle facture</a>
 	</p>
 	<?php if ($peutSupprimer) { ?>
@@ -65,5 +67,7 @@ $id = (int) $client['id'];
 		</table>
 	<?php } ?>
 
-	<p class="lien-bas"><a href="/clients">Retour à la liste</a></p>
+	<p class="actions">
+		<a class="bouton bouton-discret" href="/clients"><i class="bi bi-arrow-left"></i> Retour à la liste</a>
+	</p>
 </section>
