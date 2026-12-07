@@ -5,6 +5,7 @@
  * @var float $totalDepense
  * @var string|null $derniereVisite
  * @var bool $peutSupprimer
+ * @var string|null $erreur
  */
 
 $ar = fn($montant) => number_format((float) $montant, 0, ',', ' ') . ' Ar';
@@ -14,6 +15,10 @@ $id = (int) $client['id'];
 ?>
 <section class="carte carte-large">
 	<h1><?= htmlspecialchars($client['nom']) ?></h1>
+
+	<?php if ($erreur) { ?>
+		<p class="message message-erreur" role="alert"><?= htmlspecialchars($erreur) ?></p>
+	<?php } ?>
 
 	<dl>
 		<dt>Téléphone</dt>

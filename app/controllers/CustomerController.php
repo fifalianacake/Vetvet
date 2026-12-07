@@ -68,9 +68,12 @@ class CustomerController
 
         $factures = $model->factures($id);
         $user = $this->app->get('user');
+        $erreur = $_SESSION['flash'] ?? null;
+        unset($_SESSION['flash']);
 
         $this->app->render('clients/detail', [
             'client' => $client,
+            'erreur' => $erreur,
             'factures' => $factures,
             'totalDepense' => array_sum(array_column($factures, 'prix_total')),
             'derniereVisite' => $factures[0]['date'] ?? null,
@@ -167,10 +170,20 @@ class CustomerController
     public function delete($id)
     {
         $model = new CustomerModel(Flight::db());
-        if (!$model->supprimer($id)) {
+        if ($model->find($id) === null) {
             $this->app->notFound();
             return;
         }
+
+        $nbFactures = count($model->factures($id));
+        if ($nbFactures > 0) {
+            $_SESSION['flash'] = 'Ce client a ' . $nbFactures . ' facture' . ($nbFactures > 1 ? 's' : '')
+                . ', il ne peut pas être supprimé.';
+            $this->app->redirect('/clients/' . (int) $id);
+            return;
+        }
+
+        $model->supprimer($id);
         $this->app->redirect('/clients');
     }
 
