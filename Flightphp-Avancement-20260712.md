@@ -145,11 +145,11 @@
 |---|---|---|---|
 | Liste | [x] | 07/12/2026 | ETU 1 |
 | Pagination | [x] | 07/12/2026 | ETU 1 |
-| Détail | [ ] | … | … |
+| Détail | [x] | 07/12/2026 | ETU 2 |
 | Page 404 pour un identifiant inexistant | [ ] | … | … |
 | Formulaire de création avec validation côté serveur | [x] | 07/12/2026 | ETU 1 |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Modification | [x] | 07/12/2026 | ETU 1 |
+| Suppression avec confirmation | [x] | 07/12/2026 | ETU 2 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
