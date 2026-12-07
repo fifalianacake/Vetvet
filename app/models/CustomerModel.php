@@ -24,13 +24,13 @@ class CustomerModel
         $stmt = $this->db->query("SELECT COUNT(*) FROM Customer");
         return (int) $stmt->fetchColumn();
     }
-    public function listFiltree($filtres, $limit, $offset)
+    public function listFiltree($filtres, $tri, $ordre, $limit, $offset)
     {
         $stmt = $this->db->prepare("SELECT * FROM Customer
             WHERE nom LIKE :nom
             AND IFNULL(telephone, '') LIKE :telephone
             AND IFNULL(email, '') LIKE :email
-            ORDER BY id DESC LIMIT :limit OFFSET :offset");
+            ORDER BY $tri $ordre LIMIT :limit OFFSET :offset");
         $stmt->bindValue(':nom', '%' . $filtres['nom'] . '%');
         $stmt->bindValue(':telephone', '%' . $filtres['telephone'] . '%');
         $stmt->bindValue(':email', '%' . $filtres['email'] . '%');

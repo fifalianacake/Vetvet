@@ -33,7 +33,13 @@ class CustomerController
             'email' => $_GET['email'] ?? ''
         ];
 
-        $clients = $model->listFiltree($filtres, $limit, $offset);
+        $tri = $_GET['tri'] ?? 'id';
+        if (!in_array($tri, ['id', 'nom', 'telephone', 'email'])) {
+            $tri = 'id';
+        }
+        $ordre = ($_GET['ordre'] ?? 'DESC') === 'ASC' ? 'ASC' : 'DESC';
+
+        $clients = $model->listFiltree($filtres, $tri, $ordre, $limit, $offset);
         $totalClients = $model->countFiltree($filtres);
         $totalPages = ceil($totalClients / $limit);
 
@@ -42,7 +48,9 @@ class CustomerController
             'pageActuelle' => $page,
             'totalPages' => $totalPages,
             'nbParPage' => $limit,
-            'filtres' => $filtres
+            'filtres' => $filtres,
+            'tri' => $tri,
+            'ordre' => $ordre
         ]);
 
 

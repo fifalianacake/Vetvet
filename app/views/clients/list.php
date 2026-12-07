@@ -11,6 +11,8 @@
 
     <form action="/clients" method="GET">
         <input type="hidden" name="page" value="1">
+        <input type="hidden" name="tri" value="<?= $tri ?>">
+        <input type="hidden" name="ordre" value="<?= $ordre ?>">
 
         <input type="text" name="nom" placeholder="Nom" value="<?= htmlspecialchars($filtres['nom']) ?>">
         <input type="text" name="telephone" placeholder="Telephone" value="<?= htmlspecialchars($filtres['telephone']) ?>">
@@ -24,11 +26,23 @@
         <input type="submit" value="Valider">
         <a href="/clients">Reinitialiser</a>
     </form>
+    <?php
+    function lienTri($colonne, $label, $tri, $ordre, $filtres, $nbParPage)
+    {
+        $nouvelOrdre = ($tri === $colonne && $ordre === 'ASC') ? 'DESC' : 'ASC';
+        $fleche = '';
+        if ($tri === $colonne) {
+            $fleche = $ordre === 'ASC' ? ' ▲' : ' ▼';
+        }
+        $url = '/clients?page=1&nb_par_page=' . $nbParPage . '&tri=' . $colonne . '&ordre=' . $nouvelOrdre . '&' . http_build_query($filtres);
+        return '<a href="' . htmlspecialchars($url) . '">' . $label . $fleche . '</a>';
+    }
+    ?>
     <table border="1">
         <tr>
-            <th>Nom</th>
-            <th>Telephone</th>
-            <th>Email</th>
+            <th><?= lienTri('nom', 'Nom', $tri, $ordre, $filtres, $nbParPage) ?></th>
+            <th><?= lienTri('telephone', 'Telephone', $tri, $ordre, $filtres, $nbParPage) ?></th>
+            <th><?= lienTri('email', 'Email', $tri, $ordre, $filtres, $nbParPage) ?></th>
         </tr>
 
         <?php foreach ($clients as $cli) { ?>
@@ -41,7 +55,7 @@
         <?php } ?>
     </table>
 
-    <?php $filtresUrl = '&' . http_build_query($filtres); ?>
+    <?php $filtresUrl = '&' . http_build_query($filtres) . '&tri=' . $tri . '&ordre=' . $ordre; ?>
     <?php if ($totalPages > 1): ?>
         <?php if ($pageActuelle > 1): ?>
             <a href="/clients?page=<?= $pageActuelle - 1 ?>&nb_par_page=<?= $nbParPage ?><?= $filtresUrl ?>">Précédent</a>
