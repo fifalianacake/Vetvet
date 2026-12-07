@@ -15,6 +15,9 @@ CREATE TABLE "User" (
     deleted_at TEXT DEFAULT NULL
 );
 
+-- Un e-mail ne sert qu'à un seul compte, même supprimé (enregistré en minuscules).
+CREATE UNIQUE INDEX IF NOT EXISTS user_email_unique ON "User" (email);
+
 CREATE TABLE "Customer" (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL CHECK (length(nom) BETWEEN 1 AND 100),

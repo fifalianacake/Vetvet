@@ -35,6 +35,21 @@ use Tracy\Debugger;
  *
  * For advanced options, see the plugin documentation above.
  **********************************************/
+// Sessions PHP natives : cookie inaccessible au JavaScript, non envoyé depuis un autre site.
+if (php_sapi_name() !== 'cli' && session_status() === PHP_SESSION_NONE) {
+	ini_set('session.use_strict_mode', '1');
+	ini_set('session.use_only_cookies', '1');
+	session_name('vetvet_session');
+	session_set_cookie_params([
+		'lifetime' => 0,
+		'path'     => '/',
+		'secure'   => $config['auth']['cookie_secure'] ?? false,
+		'httponly' => true,
+		'samesite' => 'Lax',
+	]);
+	session_start();
+}
+$app->set('auth', $config['auth'] ?? []);
 
 /*********************************************
  *           Tracy Debugger Setup            *
@@ -88,7 +103,10 @@ $dsn = 'sqlite:' . $config['database']['file_path'];
 // Register Flight::db() service
 // In development, use PdoQueryCapture to log queries; in production, use PdoWrapper for performance.
 $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
-$app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ]);
+$app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ], function ($db) {
+	$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+	$db->exec('PRAGMA foreign_keys = ON'); // SQLite ignore les clés étrangères sans cette ligne
+});
 
 /**********************************************
  *         Third-Party Integrations           *

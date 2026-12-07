@@ -73,7 +73,7 @@ return [
 		// 'password' => 'your_password',  // Database password (never commit real passwords)
 
 		// SQLite Example:
-		// 'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite', // Path to SQLite file
+		'file_path' => __DIR__ . $ds . '..' . $ds . '..' . $ds . 'base.db', // Fichier SQLite à la racine du projet
 	],
 
 	// Google OAuth Credentials
@@ -82,6 +82,15 @@ return [
 	//     'client_secret' => 'your_client_secret', // Google API client secret
 	//     'redirect_uri'  => 'your_redirect_uri',  // Redirect URI for OAuth callback
 	// ],
+
+	/**************************************
+	 *         Authentification           *
+	 **************************************/
+	'auth' => [
+		'max_echecs'     => 5,       // Nombre d'échecs de connexion avant blocage
+		'duree_blocage'  => 15 * 60, // Durée du blocage, en secondes
+		'cookie_secure'  => false,   // Mettre true en production (HTTPS uniquement)
+	],
 
 	// Add more configuration sections below as needed
 ];
