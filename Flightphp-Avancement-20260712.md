@@ -7,13 +7,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
+| Membre 1 (nom, prénom) | TojoRAK |
+| ETU 1 (numéro étudiant du membre 1) | 3910 |
 | Membre 2 (nom, prénom) | fifalianacake|
 | ETU 2 (numéro étudiant du membre 2) | 3903 |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Contexte choisi (gargote, papeterie, autre) | clinique véterinaire |
+| Nom du projet | VetVet |
+| Adresse du dépôt Git | https://github.com/fifalianacake/Vetvet |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -37,10 +37,10 @@
 
 ## Étape 1 : Organisation du binôme
 
-- [ ] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
-- [ ] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [x] Contexte et nom du projet choisis
+- [x] Dépôt Git partagé créé, les deux membres y ont accès
+- [x] `.gitignore` en place (au minimum `vendor/`)
+- [x] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
 
@@ -50,10 +50,10 @@
 
 ## Étape 2 : Environnement
 
-- [ ] PHP installé (version : …)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [x] PHP installé (version : 8.3.6)
+- [x] Composer installé (version : 2.7.1)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
 
@@ -61,9 +61,9 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
+- [x] Choix de départ : minimal / ~~squelette~~ (barrer la mention inutile)
 - [ ] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
@@ -74,27 +74,57 @@
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Cahier des charges lu par les deux membres
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Login | Non | Oui | Oui | Oui |
+| Consultation Commandes | Non | Oui | Oui | Oui |
+| Création Commandes | Non | Oui | Non | Oui |
+| Création Client | Non | Oui | Non | Oui |
+| Suppression Client | Non | Non | Non | Oui |
+| CRUD Produits | Non | Non | Oui | Non |
+| Création / Affectation Roles | Non | Non | Non | Oui |
+| Tableau de Bord | Non | Non | Oui | Non |
+| Journal des actions | Non | Non | Oui | Oui |
+| Corbeille | Non | Oui | Oui | Oui |
+| Consultation Produit | Oui | Oui | Oui | Oui |
+
+
+
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
-
+| Comment stocker un mot de passe en sécurité ?  | Ne jamais stocker de mots de passes en clair, utiliser des algorithmes de hachage robustes et lents. Ne pas utiliser MD5 ou SHA-256 seuls car ils permettent d'effectuer rapidement un grand nombre de tentatives. Utilser un salt unique par mot de passe | https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html |
+| Session ou jeton : quelle différence ? | La session conserve les informations d'authentification côté serveur, les jetons sont des preuves d'authentifications transmises par le client au serveur. Pour notre projet, il est préférable d'utiliser les sessions car elles offrent un meilleur contrôle des connexions, permissions et déconnexions | https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html |
+| Authentification et autorisation : quelle différence ? | L'authentification vérifie *qui* est l'utilisateur, par exemple avec un e-mail et un mot de passe. L'autorisation vient ensuite et vérifie *ce qu'il a le droit de faire*. Un utilisateur peut donc être connecté sans avoir le droit, par exemple, de supprimer un client. | [OWASP – Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) |
+| Où vérifier les droits ? | Les droits se vérifient *côté serveur* : un contrôle d'accès n'est efficace que dans du code serveur de confiance, que l'attaquant ne peut pas modifier. Ce contrôle doit avoir lieu à chaque requête. Masquer un bouton ne suffit pas, et tout est refusé par défaut sauf les pages publiques. | [OWASP – Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) ; [OWASP Top 10 2025 – A01 Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/) |
+| Que désigne une route ? |Une route désigne une association entre une adresse (URL), une méthode HTTP et une action à exécuter par le serveur. Elle permet de déterminer quelle ressource ou quelle fonctionnalité doit être appelée lorsqu'un client effectue une requête.|---|
+| Comment traiter une adresse inexistante ? | Lorsqu'un client demande une adresse qui ne correspond une route inexistante, le serveur doit retourner une erreur HTTP 404 Not Found. | https://www.rfc-editor.org/rfc/rfc9110.html |
+| Pagination côté client ou côté serveur ? | La pagination côté serveur, car les clients et les factures d'une clinique s'accumulent au fil des années. Elle évite de charger toutes les données à chaque consultation. | [DEV Community / AppSignal – Offset and Cursor-Based Pagination](https://dev.to/appsignal/understanding-offset-and-cursor-based-pagination-in-nodejs-2ae7) |
+| Comment trier et filtrer sans tout charger ? | On confie le travail à la base de données : ORDER BY pour trier, WHERE pour filtrer, LIMIT/OFFSET pour découper. On ajoute des *index* sur les colonnes souvent filtrées ou triées, sinon SQLite doit parcourir toute la table (full table scan). L'URL garde l'état de la liste (recherche, tri, page), qui survit ainsi à un rafraîchissement. | [SQLite – Query Planning](https://sqlite.org/queryplanner.html) |
+| En quoi consiste le problème N+1 ? | Le problème N+1 est un problème de performance qui survient lorsqu'une application effectue une requête SQL pour récupérer une liste d'éléments, puis une requête supplémentaire pour récupérer les données associées à chacun de ces éléments. | https://planetscale.com/blog/what-is-n-1-query-problem-and-how-to-solve-it |
+| Comment réagir à un identifiant inexistant ? | Lorsqu'un utilisateur demande une ressource avec un identifiant qui n'existe pas, l'application doit retourner une réponse HTTP 404 Not Found. | https://www.rfc-editor.org/rfc/rfc9110.html |
+| Où valider les données ? | Il faut valider *sur le serveur*, même quand le navigateur vérifie déjà les mêmes champs. La vérification côté client sert seulement au retour immédiat, car elle se contourne facilement : un attaquant peut fabriquer ses propres requêtes HTTP. La base de données sert de dernier filet, avec ses contraintes (NOT NULL, UNIQUE, CHECK) et ses clés étrangères. | [OWASP – Input Validation Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html) ; [OWASP – Unvalidated Input](https://wiki.owasp.org/index.php/Unvalidated_Input) |
+| Comment éviter le double envoi ? | Protéger côté serveur par un *jeton unique* par formulaire et/ou une contrainte UNIQUE en base. | [Wikipédia – Post/Redirect/Get](https://en.wikipedia.org/wiki/Post/Redirect/Get) ; [Flavio Copes – Redirect after a successful POST](https://flaviocopes.com/courses/forms/redirect-after-post/) |
+| Suppression logique ou suppression définitive ? | Suppression logique car  : Possibilité de restauration, Conservation d'historique, Possibilité de connaître la date de suppression | https://www.metabase.com/glossary/soft-delete |
+| Que devient une donnée liée ? | Les données liées sont conservées mais non consultables ni modifiables | https://www.dbdesigner.net/soft-delete-database-design/ |
+| Quels indicateurs pour ce métier ? | Dans le métier vétérinaire, les mêmes indicateurs reviennent souvent : chiffre d'affaires, nouveaux clients, panier moyen, clients actifs. | [ezyVet – How to choose the right KPIs](https://ezyvet.com/blog/how-to-choose-the-right-kpis) |
+| Quel graphique pour quelle donnée ? | *Évolution dans le temps → courbe* : elle montre le sens, le rythme et les points de bascule (chiffre d'affaires par mois). *Comparaison entre catégories → barres* : la longueur rend les écarts faciles à lire (top des actes). *Part d'un tout → camembert*, à réserver aux compositions simples avec peu de parts (répartition par catégorie). | [ThoughtSpot – Best Chart Types](https://www.thoughtspot.com/data-trends/data-visualization/best-chart-types) ; [Atlassian – How to choose the right data visualization](https://www.atlassian.com/data/charts/how-to-choose-data-visualization) |
+| Quelles modifications demandent une vérification supplémentaire ? | La modification de mot de passe nécessite de vérifier le mot de passe actuel pour éviter qu'une personne ayant accès à une session ouverte de changer le mot de passe. | https://www.dbdesigner.net/soft-delete-database-design/ |
+| Quels états prévoir pour chaque écran ? | Chaque écran doit gérer plusieurs situations : chargement (indiquer que les données sont en cours de récupération), vide (expliquer pourquoi rien n'apparaît et proposer une action), succès (confirmer qu'une opération a réussi), erreur (expliquer le problème et proposer de réessayer) et partiel (afficher les données disponibles lorsqu'une partie du chargement échoue). L'état normal affiche les données attendues. Il faut prévoir un retour visuel clair pour chaque situation afin que l'utilisateur comprenne toujours ce qui se passe, plutôt que de se retrouver devant un écran vide sans explication. | [Scott Hurff – The UI Stack (O'Reilly)](https://www.oreilly.com/content/mechanics-interface-design) ; [Medium – Designing for Various UI States](https://medium.com/@mikehlee/designing-for-various-states-823816e49c8d) |
+| Comment présenter une erreur sans détail technique ? | Côté utilisateur, on suit la 9e heuristique de Nielsen : un message en langage simple, sans code, qui indique précisément le problème et propose une solution sans accuser l'utilisateur. Côté serveur, on n'affiche jamais de trace d'appel ni d'erreur SQL, qui révéleraient le fonctionnement interne. Le détail technique va dans le *journal du serveur*, et l'écran affiche un message générique. | [UX Collective – Nielsen's ninth usability heuristic](https://uxdesign.cc/jakob-nielsens-ninth-usability-heuristic-for-user-interface-design-43000bf9ddda) ; [OWASP – Improper Error Handling](https://owasp.org/www-community/Improper_Error_Handling) |
 ---
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [ ] Fichier `schema.sql` écrit
 - [ ] Fichier `seed.sql` avec des données de démonstration
