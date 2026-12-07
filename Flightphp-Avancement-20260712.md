@@ -146,7 +146,7 @@
 | Liste | [x] | 07/12/2026 | ETU 1 |
 | Pagination | [x] | 07/12/2026 | ETU 1 |
 | Détail | [x] | 07/12/2026 | ETU 2 |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Page 404 pour un identifiant inexistant | [x] | 07/12/2026 | ETU 1 |
 | Formulaire de création avec validation côté serveur | [x] | 07/12/2026 | ETU 1 |
 | Modification | [x] | 07/12/2026 | ETU 1 |
 | Suppression avec confirmation | [x] | 07/12/2026 | ETU 2 |
