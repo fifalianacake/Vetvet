@@ -28,8 +28,8 @@
 | 3 | Premier « Hello » avec Flight | Terminé | 07/12/2026 |
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07/12/2026 |
 | 5 | Modèle de données et base SQLite | Terminé | 07/12/2026 |
-| 6 | Première entité de bout en bout (clients) | Terminé | 07/12/2026 |
-| 7 | Authentification et rôles | À faire | … |
+| 6 | Première entité de bout en bout (clients) | À faire | … |
+| 7 | Authentification et rôles | Terminé | 07/12/2026 |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
 
@@ -164,8 +164,8 @@
 | Inscription | [x] | 07/12/2026 | ETU 2 |
 | Connexion avec mot de passe haché | [x] | 07/12/2026 | ETU 2 |
 | Déconnexion | [x] | 07/12/2026 | ETU 2 |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Protection des pages selon le rôle | [x] | 07/12/2026 | ETU 2 |
+| Contrôle des droits sur chaque route | [x] | 07/12/2026 | ETU 2 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
