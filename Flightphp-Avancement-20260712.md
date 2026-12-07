@@ -144,7 +144,7 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Liste | [x] | 07/12/2026 | ETU 1 |
-| Pagination | [ ] | … | … |
+| Pagination | [x] | 07/12/2026 | ETU 1 |
 | Détail | [ ] | … | … |
 | Page 404 pour un identifiant inexistant | [ ] | … | … |
 | Formulaire de création avec validation côté serveur | [ ] | … | … |

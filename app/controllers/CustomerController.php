@@ -17,12 +17,25 @@ class CustomerController
         $this->app = $app;
     }
 
-    public function list(){
+    public function list()
+    {
         $model = new CustomerModel(Flight::db());
-        $clients = $model->findAll();
+        // $clients = $model->findAll();
+
+        $limit = isset($_GET['nb_par_page']) ? (int) $_GET['nb_par_page'] : 5;
+        $page = isset($_GET['page']) ? (int) $_GET['page'] : 1;
+
+        $offset = ($page - 1) * $limit;
+
+        $clients = $model->listPaginee($limit, $offset);
+        $totalClients = $model->countAll();
+        $totalPages = ceil($totalClients / $limit);
 
         Flight::render('clients/list', [
-            'clients' => $clients
+            'clients' => $clients,
+            'pageActuelle' => $page,
+            'totalPages' => $totalPages,
+            'nbParPage' => $limit
         ]);
 
 
