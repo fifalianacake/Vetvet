@@ -126,7 +126,7 @@
 
 - [x] Attributs, types, clés et contraintes définis pour chaque entité
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
+- [x] Fichier `schema.sql` écrit
 - [ ] Fichier `seed.sql` avec des données de démonstration
 - [ ] Base SQLite créée à partir des scripts
 - [ ] Connexion PDO fonctionnelle
