@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\CustomerController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -26,5 +27,10 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/users/@id:[0-9]', [ApiExampleController::class, 'getUser']);
 		$router->post('/users/@id:[0-9]', [ApiExampleController::class, 'updateUser']);
 	});
+
+	$router->group('/clients', function () use ($router){ 
+		$router->get('/',[CustomerController::class, 'list']);
+	});
+
 
 }, [SecurityHeadersMiddleware::class]);

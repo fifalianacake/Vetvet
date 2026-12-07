@@ -7,7 +7,7 @@ $config = require __DIR__ . '/app/config/bootstrap.php';
 try {
     $db = Flight::db();
     
-    $result = $db->query('SELECT 1')->fetchColumn();
+    $result = $db->query('SELECT id FROM Customer WHERE id = 1')->fetchColumn();
     
     if ($result == 1) {
         echo "MANDEHA\n\n";
