@@ -78,7 +78,6 @@ class CustomerController
 
         $erreurs = $model->valider($donnees);
 
-        // Erreurs : on reaffiche le formulaire avec les valeurs saisies
         if (count($erreurs) > 0) {
             $this->app->response()->status(422);
             Flight::render('clients/create', [
@@ -89,6 +88,57 @@ class CustomerController
         }
 
         $model->creer($donnees);
+        $this->app->redirect('/clients');
+    }
+
+    public function showEdit($id)
+    {
+        $model = new CustomerModel(Flight::db());
+        $client = $model->findById($id);
+        if ($client === null) {
+            $this->app->notFound();
+            return;
+        }
+
+        Flight::render('clients/edit', [
+            'id' => (int) $id,
+            'erreurs' => [],
+            'anciens' => [
+                'nom' => $client['nom'],
+                'telephone' => $client['telephone'] ?? '',
+                'email' => $client['email'] ?? ''
+            ]
+        ]);
+    }
+
+    public function edit($id)
+    {
+        $model = new CustomerModel(Flight::db());
+        if ($model->findById($id) === null) {
+            $this->app->notFound();
+            return;
+        }
+
+        $data = $this->app->request()->data;
+        $donnees = [
+            'nom' => trim((string) $data->nom),
+            'telephone' => trim((string) $data->telephone),
+            'email' => trim((string) $data->email)
+        ];
+
+        $erreurs = $model->valider($donnees);
+
+        if (count($erreurs) > 0) {
+            $this->app->response()->status(422);
+            Flight::render('clients/edit', [
+                'id' => (int) $id,
+                'erreurs' => $erreurs,
+                'anciens' => $donnees
+            ]);
+            return;
+        }
+
+        $model->modifier($id, $donnees);
         $this->app->redirect('/clients');
     }
 

@@ -58,6 +58,7 @@
                 <td><?= htmlspecialchars($cli['email'] ?? '') ?></td>
                 <?php if ($peutSupprimer) { ?>
                     <td>
+                        <a href="/clients/<?= (int) $cli['id'] ?>/edit">Modifier</a>
                         <form action="/clients/<?= (int) $cli['id'] ?>/delete" method="POST">
                             <input type="submit" value="Supprimer">
                         </form>
