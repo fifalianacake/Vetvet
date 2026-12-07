@@ -59,6 +59,42 @@ class CustomerModel
         $stmt->execute([(int) $id]);
         return $stmt->rowCount() > 0;
     }
+    public function valider($donnees)
+    {
+        $erreurs = [];
+
+        if ($donnees['nom'] === '') {
+            $erreurs['nom'] = 'Le nom est obligatoire.';
+        } elseif (mb_strlen($donnees['nom']) > 100) {
+            $erreurs['nom'] = 'Le nom ne doit pas depasser 100 caracteres.';
+        }
+
+        if ($donnees['telephone'] !== '') {
+            if (mb_strlen($donnees['telephone']) > 20) {
+                $erreurs['telephone'] = 'Le telephone ne doit pas depasser 20 caracteres.';
+            } elseif (!preg_match('/^\+?[0-9 ]+$/', $donnees['telephone'])) {
+                $erreurs['telephone'] = 'Le telephone ne doit contenir que des chiffres, des espaces et un + au debut.';
+            }
+        }
+
+        if ($donnees['email'] !== '') {
+            if (mb_strlen($donnees['email']) > 150) {
+                $erreurs['email'] = 'L\'email ne doit pas depasser 150 caracteres.';
+            } elseif (!filter_var($donnees['email'], FILTER_VALIDATE_EMAIL)) {
+                $erreurs['email'] = 'L\'email n\'est pas valide.';
+            }
+        }
+
+        return $erreurs;
+    }
+    public function creer($donnees)
+    {
+        $stmt = $this->db->prepare("INSERT INTO Customer (nom, telephone, email) VALUES (:nom, :telephone, :email)");
+        $stmt->bindValue(':nom', $donnees['nom']);
+        $stmt->bindValue(':telephone', $donnees['telephone'] !== '' ? $donnees['telephone'] : null);
+        $stmt->bindValue(':email', $donnees['email'] !== '' ? $donnees['email'] : null);
+        $stmt->execute();
+    }
     public function findAll()
     {
         $sql = "SELECT * FROM Customer";

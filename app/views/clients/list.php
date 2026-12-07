@@ -26,6 +26,9 @@
         <input type="submit" value="Valider">
         <a href="/clients">Reinitialiser</a>
     </form>
+    <?php if ($peutSupprimer) { ?>
+        <p><a href="/clients/create">Nouveau client</a></p>
+    <?php } ?>
     <?php
     function lienTri($colonne, $label, $tri, $ordre, $filtres, $nbParPage)
     {

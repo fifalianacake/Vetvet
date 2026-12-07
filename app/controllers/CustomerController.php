@@ -57,6 +57,41 @@ class CustomerController
 
     }
 
+    public function showCreate()
+    {
+        Flight::render('clients/create', [
+            'erreurs' => [],
+            'anciens' => ['nom' => '', 'telephone' => '', 'email' => '']
+        ]);
+    }
+
+    public function create()
+    {
+        $model = new CustomerModel(Flight::db());
+        $data = $this->app->request()->data;
+
+        $donnees = [
+            'nom' => trim((string) $data->nom),
+            'telephone' => trim((string) $data->telephone),
+            'email' => trim((string) $data->email)
+        ];
+
+        $erreurs = $model->valider($donnees);
+
+        // Erreurs : on reaffiche le formulaire avec les valeurs saisies
+        if (count($erreurs) > 0) {
+            $this->app->response()->status(422);
+            Flight::render('clients/create', [
+                'erreurs' => $erreurs,
+                'anciens' => $donnees
+            ]);
+            return;
+        }
+
+        $model->creer($donnees);
+        $this->app->redirect('/clients');
+    }
+
     public function delete($id)
     {
         $model = new CustomerModel(Flight::db());
