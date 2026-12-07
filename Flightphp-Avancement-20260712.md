@@ -9,8 +9,8 @@
 |---|---|
 | Membre 1 (nom, prénom) | … |
 | ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
+| Membre 2 (nom, prénom) | fifalianacake|
+| ETU 2 (numéro étudiant du membre 2) | 3903 |
 | Contexte choisi (gargote, papeterie, autre) | … |
 | Nom du projet | … |
 | Adresse du dépôt Git | … |
