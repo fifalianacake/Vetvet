@@ -23,12 +23,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | À faire | … |
-| 2 | Environnement installé | À faire | … |
-| 3 | Premier « Hello » avec Flight | À faire | … |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
+| 1 | Organisation du binôme | Terminé | 07/12/2026 |
+| 2 | Environnement installé | Terminé | 07/12/2026 |
+| 3 | Premier « Hello » avec Flight | Terminé | 07/12/2026 |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07/12/2026 |
+| 5 | Modèle de données et base SQLite | Terminé | 07/12/2026 |
+| 6 | Première entité de bout en bout (clients) | Terminé | 07/12/2026 |
 | 7 | Authentification et rôles | À faire | … |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
