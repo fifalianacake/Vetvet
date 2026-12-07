@@ -2,6 +2,8 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\CustomerController;
+use app\controllers\AuthController;
+use app\middlewares\AuthMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -11,12 +13,23 @@ use flight\net\Router;
  * @var Engine $app
  */
 
-// This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function (Router $router) use ($app) {
 
-	$router->get('/', function () use ($app) {
-		$app->render('welcome', ['message' => 'You are gonna do great things!']);
-	});
+	$router->get('/register', [AuthController::class, 'showRegister']);
+	$router->post('/register', [AuthController::class, 'register']);
+	$router->get('/login', [AuthController::class, 'showLogin']);
+	$router->post('/login', [AuthController::class, 'login']);
+	$router->post('/logout', [AuthController::class, 'logout']);
+
+	$router->group('', function (Router $router) use ($app) {
+
+		$router->get('/', function () use ($app) {
+			$user = $app->get('user');
+			$app->render('home', ['user' => $user], 'contenu');
+			$app->render('layout', ['titre' => 'Accueil', 'user' => $user]);
+		});
+
+	}, [AuthMiddleware::class]);
 
 	$router->get('/hello-world/@name', function ($name) {
 		echo '<h1>Hello world! Oh hey ' . htmlspecialchars($name) . '!</h1>';
