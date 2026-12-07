@@ -13,7 +13,16 @@ use flight\net\Router;
  * @var Engine $app
  */
 
-// Tout 
+$app->map('notFound', function () use ($app) {
+	$view = $app->view();
+	$page = $view->fetch('layout', [
+		'titre'   => 'Page introuvable',
+		'user'    => $app->get('user'),
+		'contenu' => $view->fetch('errors/404'),
+	]);
+	$app->halt(404, $page);
+});
+
 $router->group('', function (Router $router) use ($app) {
 
 	$router->get('/register', [AuthController::class, 'showRegister']);
@@ -32,6 +41,7 @@ $router->group('', function (Router $router) use ($app) {
 		});
 
 		$router->get('/clients', [CustomerController::class, 'list']);
+		$router->get('/clients/@id:[0-9]+', [CustomerController::class, 'detail']);
 
 		// Gestionnaire, Administrateur : catégories, produits, suppressions
 		$router->group('', function (Router $router) {

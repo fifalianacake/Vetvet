@@ -1,0 +1,64 @@
+<?php
+/**
+ * @var array<string,mixed> $client
+ * @var array<int,array<string,mixed>> $factures les plus récentes en premier
+ * @var float $totalDepense
+ * @var string|null $derniereVisite
+ * @var bool $peutSupprimer
+ */
+
+$ar = fn($montant) => number_format((float) $montant, 0, ',', ' ') . ' Ar';
+$date = fn($d) => date('d/m/Y H:i', strtotime($d));
+$ouVide = fn($valeur) => ($valeur === null || trim($valeur) === '') ? 'Non renseigné' : htmlspecialchars($valeur);
+$id = (int) $client['id'];
+?>
+<section class="carte carte-large">
+	<h1><?= htmlspecialchars($client['nom']) ?></h1>
+
+	<dl>
+		<dt>Téléphone</dt>
+		<dd><?= $ouVide($client['telephone']) ?></dd>
+		<dt>E-mail</dt>
+		<dd><?= $ouVide($client['email']) ?></dd>
+	</dl>
+
+	<p class="actions">
+		<a class="bouton" href="/clients/<?= $id ?>/edit">Modifier</a>
+		<a class="bouton" href="/factures/new?customer_id=<?= $id ?>">Nouvelle facture</a>
+	</p>
+	<?php if ($peutSupprimer) { ?>
+		<form method="post" action="/clients/<?= $id ?>/delete">
+			<button type="submit" class="bouton bouton-discret">Supprimer</button>
+		</form>
+	<?php } ?>
+
+	<h2>Factures</h2>
+	<?php if ($factures === []) { ?>
+		<p>Aucune facture pour ce client. <a href="/factures/new?customer_id=<?= $id ?>">Créer une facture</a></p>
+	<?php } else { ?>
+		<p>
+			Total dépensé : <strong><?= $ar($totalDepense) ?></strong> ·
+			Dernière visite : <strong><?= $date($derniereVisite) ?></strong>
+		</p>
+		<table>
+			<thead>
+				<tr>
+					<th>N°</th>
+					<th>Date</th>
+					<th>Total</th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ($factures as $facture) { ?>
+					<tr>
+						<td><?= (int) $facture['id'] ?></td>
+						<td><?= $date($facture['date']) ?></td>
+						<td><?= $ar($facture['prix_total']) ?></td>
+					</tr>
+				<?php } ?>
+			</tbody>
+		</table>
+	<?php } ?>
+
+	<p class="lien-bas"><a href="/clients">Retour à la liste</a></p>
+</section>
