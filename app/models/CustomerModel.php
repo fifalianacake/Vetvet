@@ -53,6 +53,21 @@ class CustomerModel
         $stmt->execute();
         return (int) $stmt->fetchColumn();
     }
+    public function find($id)
+    {
+        $stmt = $this->db->prepare("SELECT * FROM Customer WHERE id = ? AND deleted_at IS NULL");
+        $stmt->execute([(int) $id]);
+        $client = $stmt->fetch(\PDO::FETCH_ASSOC);
+        return $client === false ? null : $client;
+    }
+    public function factures($id)
+    {
+        $stmt = $this->db->prepare('SELECT id, "date", prix_total FROM "Order"
+            WHERE customer_id = ? AND deleted_at IS NULL
+            ORDER BY "date" DESC, id DESC');
+        $stmt->execute([(int) $id]);
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
     public function supprimer($id)
     {
         $stmt = $this->db->prepare("UPDATE Customer SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL");

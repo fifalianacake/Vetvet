@@ -57,6 +57,27 @@ class CustomerController
 
     }
 
+    public function detail($id)
+    {
+        $model = new CustomerModel(Flight::db());
+        $client = $model->find($id);
+        if ($client === null) {
+            $this->app->notFound();
+            return;
+        }
+        $factures = $model->factures($id);
+        $user = $this->app->get('user');
+
+        $this->app->render('clients/detail', [
+            'client' => $client,
+            'factures' => $factures,
+            'totalDepense' => array_sum(array_column($factures, 'prix_total')),
+            'derniereVisite' => $factures[0]['date'] ?? null,
+            'peutSupprimer' => in_array($user['role'], RoleMiddleware::GESTION, true)
+        ], 'contenu');
+        $this->app->render('layout', ['titre' => $client['nom'], 'user' => $user]);
+    }
+
     public function delete($id)
     {
         $model = new CustomerModel(Flight::db());
