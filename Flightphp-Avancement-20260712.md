@@ -161,9 +161,9 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
+| Inscription | [x] | 07/12/2026 | ETU 2 |
+| Connexion avec mot de passe haché | [x] | 07/12/2026 | ETU 2 |
+| Déconnexion | [x] | 07/12/2026 | ETU 2 |
 | Protection des pages selon le rôle | [ ] | … | … |
 | Contrôle des droits sur chaque route | [ ] | … | … |
 
