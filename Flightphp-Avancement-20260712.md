@@ -260,10 +260,32 @@ Une ligne par séance de travail.
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :**
 
-**Difficultés principales du projet :** …
+- L'entité client fonctionne de bout en bout : liste paginée avec filtres et tri, fiche avec les factures du client, création, modification et suppression logique.
+- L'authentification est complète : inscription, connexion avec mot de passe haché, déconnexion en POST, blocage après 5 échecs.
+- Les droits sont contrôlés côté serveur sur chaque route selon le rôle ; les tests d'actions interdites (étape 7) donnent bien une page 403.
+- Les retours à l'utilisateur sont en place : messages flash, états vides, pages 403, 404 et 500 sans détail technique.
+- Le travail en branches (une par fonctionnalité, fusionnées dans `dev`) a permis d'avancer à deux en parallèle.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Difficultés principales du projet :**
 
-**Points à reprendre avec l'enseignant :** …
+- Les conflits de fusion : nous avons modifié les mêmes fichiers (`CustomerController`, `CustomerModel`, `clients/list.php`, `layout.php`). Garder les deux versions sans relire a donné du code cassé (virgule ou accolade manquante, page HTML en double) qu'il a fallu corriger à la main.
+- Le temps : les factures, les actes / produits, les catégories et le tableau de bord ne sont pas faits. Seuls les clients sont complets.
+- La gestion des erreurs en production : Tracy reprenait la main sur notre page 500 tant que sa barre de débogage restait active.
+- La suppression : comprendre qu'un client lié à des factures ne doit pas être supprimé, et qu'il faut compter avant plutôt que laisser passer l'erreur de clé étrangère.
+
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :**
+
+- **Routes** : une route associe une méthode HTTP et une adresse à une action. `GET` sert à lire, `POST` à modifier : une suppression en `GET` pourrait être déclenchée par un simple lien. Les middlewares permettent de vérifier la connexion et le rôle avant d'arriver au contrôleur, et tout est refusé par défaut.
+- **Données envoyées** : tout ce qui vient du navigateur (formulaire, identifiant dans l'adresse, paramètres de tri) peut être modifié par l'utilisateur. Il faut donc valider côté serveur, ne jamais lire le rôle dans la requête, et échapper les sorties avec `htmlspecialchars`. Après un `POST`, on redirige pour éviter le double envoi.
+- **Accès à la base** : requêtes préparées avec PDO contre l'injection SQL, liste blanche pour la colonne de tri, `LIMIT` / `OFFSET` pour la pagination, `JOIN` plutôt qu'une requête par ligne, et `PRAGMA foreign_keys = ON` à chaque connexion SQLite.
+- **Session** : elle ne contient que l'identifiant du compte ; le compte et son rôle sont relus en base à chaque requête, et l'identifiant de session est renouvelé à la connexion.
+
+**Points à reprendre avec l'enseignant :**
+
+- La protection CSRF : nos formulaires `POST` n'ont pas de jeton ; comment et quand l'ajouter ?
+- Le blocage après 5 échecs de connexion est compté en session, donc contournable en supprimant le cookie : faut-il le stocker en base ?
+- La bonne façon de résoudre un conflit de fusion Git sans casser le code.
+- Suppression logique et clés étrangères : que doit-on afficher pour une facture dont le client est dans la corbeille ?
+- Le niveau 3 (mot de passe oublié, corbeille avec restauration, journal des actions), que nous n'avons pas abordé.
