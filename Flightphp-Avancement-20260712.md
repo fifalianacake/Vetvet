@@ -139,7 +139,7 @@
 
 - Nous avons gardé : User, Customer, Category, Product, Order, OrderLine. Des contraintes d'unicité ont été utilisée sur les emails, les libellés de categorie et de roles et pour le couple (OrderLine, Product) pour garder la règle de "Un seul produit par ligne de commande". Nous avons géré la suppression logique en utilisant directement un timestamp pour la date de suppression, la colonne est Nulle pour des données actives. 
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** 
 
 ---
 
@@ -158,6 +158,11 @@
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
 **Organisation du code**
+
+- **Pagination côté serveur** (`LIMIT` / `OFFSET`) : seule la page affichée est chargée ; un `COUNT(*)` avec les mêmes filtres donne le nombre de pages.
+- **État de la liste dans l'URL** (filtres, tri, page) : il survit au rafraîchissement et est recopié dans les liens de pagination.
+- **Post/Redirect/Get** : après un enregistrement réussi, le serveur redirige vers la liste, ce qui évite un double envoi au rafraîchissement.
+- **Navigation** : menu fixe avec la page en cours mise en évidence, fil d'Ariane fourni par le contrôleur et bouton de retour sur chaque écran.
 
 - **Séparation contrôleur / modèle / vue** (`app/controllers`, `app/models`, `app/views`) : le contrôleur lit la requête et décide de la réponse, le modèle contient tout le SQL, la vue ne fait qu'afficher. Une requête SQL ne se trouve donc qu'à un seul endroit.
 - **Gabarit commun** (`layout.php`) et vue partielle pour les messages (`partials/flash.php`) : le menu, le fil d'Ariane et les messages sont écrits une seule fois.
