@@ -50,6 +50,7 @@ class CustomerController
             'clients' => $clients,
             'pageActuelle' => $page,
             'totalPages' => $totalPages,
+            'totalClients' => $totalClients,
             'nbParPage' => $limit,
             'filtres' => $filtres,
             'tri' => $tri,

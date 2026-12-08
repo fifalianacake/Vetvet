@@ -7,7 +7,7 @@
 
 $champErreur = function (string $champ) use ($erreurs): void {
 	if (isset($erreurs[$champ])) {
-		echo '<p class="erreur-champ" id="erreur-' . $champ . '">' . htmlspecialchars($erreurs[$champ]) . '</p>';
+		echo '<p class="erreur-champ" id="erreur-' . $champ . '">' . htmlspecialchars($erreurs[$champ]) . ' <i class="bi bi-info-circle-fill" aria-hidden="true"></i></p>';
 	}
 };
 $attrErreur = function (string $champ) use ($erreurs): string {

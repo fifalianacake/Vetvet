@@ -11,16 +11,16 @@
         <input type="hidden" name="tri" value="<?= $tri ?>">
         <input type="hidden" name="ordre" value="<?= $ordre ?>">
 
-        <input type="text" name="nom" placeholder="Nom" value="<?= htmlspecialchars($filtres['nom']) ?>">
-        <input type="text" name="telephone" placeholder="Telephone" value="<?= htmlspecialchars($filtres['telephone']) ?>">
-        <input type="text" name="email" placeholder="Email" value="<?= htmlspecialchars($filtres['email']) ?>">
+        <span class="champ-recherche"><i class="bi bi-search"></i><input type="text" name="nom" placeholder="Nom" aria-label="Filtrer par nom" value="<?= htmlspecialchars($filtres['nom']) ?>"></span>
+        <span class="champ-recherche"><i class="bi bi-search"></i><input type="text" name="telephone" placeholder="Telephone" aria-label="Filtrer par telephone" value="<?= htmlspecialchars($filtres['telephone']) ?>"></span>
+        <span class="champ-recherche"><i class="bi bi-search"></i><input type="text" name="email" placeholder="Email" aria-label="Filtrer par email" value="<?= htmlspecialchars($filtres['email']) ?>"></span>
 
         <select name="nb_par_page">
             <option value="5" <?= $nbParPage == 5 ? 'selected' : '' ?>>5</option>
             <option value="10" <?= $nbParPage == 10 ? 'selected' : '' ?>>10</option>
             <option value="20" <?= $nbParPage == 20 ? 'selected' : '' ?>>20</option>
         </select>
-        <button type="submit" class="bouton"><i class="bi bi-search"></i> Valider</button>
+        <button type="submit" class="bouton">Valider</button>
         <a class="bouton bouton-discret" href="/clients"><i class="bi bi-x-circle"></i> Reinitialiser</a>
     </form>
     <?php
@@ -35,6 +35,9 @@
         return '<a href="' . htmlspecialchars($url) . '">' . $label . $fleche . '</a>';
     }
     ?>
+    <?php if ($totalClients > 0) { ?>
+        <p class="resultats"><?= $totalClients ?> client<?= $totalClients > 1 ? 's' : '' ?> trouvé<?= $totalClients > 1 ? 's' : '' ?></p>
+    <?php } ?>
     <?php if ($totalPages == 0) { ?>
         <?php if (implode('', $filtres) === '') { ?>
             <p>Aucun client pour le moment. Ajoutez votre premier propriétaire.</p>
