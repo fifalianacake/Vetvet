@@ -69,7 +69,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 07/12/2026 | les deux |
 | Création d'une commande avec plusieurs lignes | [ ] | … | … |
 | Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
 | Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |

@@ -22,11 +22,14 @@
         <label for="category_id">Categorie</label>
 
 
-        <select name="category_id" id="category_id">
-            <?php foreach($categories as $cat){ ?> 
-                <option value="<?= htmlspecialchars($cat['id']) ?>"><?= htmlspecialchars($cat['libelle']) ?></option>
-            <?php } ?> 
+        <select name="category_id" id="category_id" <?= isset($erreurs['category_id']) ? 'aria-invalid="true"' : '' ?>>
+            <?php foreach($categories as $cat){ ?>
+                <option value="<?= htmlspecialchars($cat['id']) ?>" <?= (string) $cat['id'] === (string) $anciens['category_id'] ? 'selected' : '' ?>><?= htmlspecialchars($cat['libelle']) ?></option>
+            <?php } ?>
         </select>
+        <?php if (isset($erreurs['category_id'])) { ?>
+            <p class="erreur-champ"><?= htmlspecialchars($erreurs['category_id']) ?> <i class="bi bi-info-circle-fill" aria-hidden="true"></i></p>
+        <?php } ?>
 
         <p class="actions">
             <button type="submit" class="bouton"><i class="bi bi-check-lg"></i> Enregistrer</button>

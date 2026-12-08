@@ -20,6 +20,46 @@ class ProductController
         $this->app = $app;
     }
 
+    public function list()
+    {
+        $model = new ProductModel(Flight::db());
+
+        $limit = (int) ($_GET['nb_par_page'] ?? 5);
+        if (!in_array($limit, [5, 10, 20], true)) {
+            $limit = 5;
+        }
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $offset = ($page - 1) * $limit;
+
+        $filtres = [
+            'libelle' => $_GET['libelle'] ?? '',
+            'category_id' => ctype_digit($_GET['category_id'] ?? '') ? $_GET['category_id'] : ''
+        ];
+
+        $tri = $_GET['tri'] ?? 'id';
+        if (!array_key_exists($tri, ProductModel::TRIS)) {
+            $tri = 'id';
+        }
+        $ordre = ($_GET['ordre'] ?? 'DESC') === 'ASC' ? 'ASC' : 'DESC';
+
+        $produits = $model->listFiltree($filtres, $tri, $ordre, $limit, $offset);
+        $totalProduits = $model->countFiltree($filtres);
+        $totalPages = ceil($totalProduits / $limit);
+
+        $this->page('produits/list', 'Produits', [['Produits', null]], [
+            'produits' => $produits,
+            'categories' => (new CategoryModel(Flight::db()))->findAll(),
+            'pageActuelle' => $page,
+            'totalPages' => $totalPages,
+            'totalProduits' => $totalProduits,
+            'nbParPage' => $limit,
+            'filtres' => $filtres,
+            'tri' => $tri,
+            'ordre' => $ordre,
+            'peutModifier' => in_array($this->app->get('user')['role'], RoleMiddleware::GESTION, true)
+        ]);
+    }
+
     public function detail($id)
     {
         $model = new ProductModel(Flight::db());
