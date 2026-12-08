@@ -149,13 +149,13 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [x] | 07/12/2026 | ETU 1 |
-| Pagination | [x] | 07/12/2026 | ETU 1 |
-| Détail | [x] | 07/12/2026 | ETU 2 |
-| Page 404 pour un identifiant inexistant | [x] | 07/12/2026 | ETU 1 |
-| Formulaire de création avec validation côté serveur | [x] | 07/12/2026 | ETU 1 |
-| Modification | [x] | 07/12/2026 | ETU 1 |
-| Suppression avec confirmation | [x] | 07/12/2026 | ETU 2 |
+| Liste | [x] | 07/12/2026 | 3910 |
+| Pagination | [x] | 07/12/2026 | 3910 |
+| Détail | [x] | 07/12/2026 | 3903 |
+| Page 404 pour un identifiant inexistant | [x] | 07/12/2026 | 3910 |
+| Formulaire de création avec validation côté serveur | [x] | 07/12/2026 | 3910 |
+| Modification | [x] | 07/12/2026 | 3910 |
+| Suppression avec confirmation | [x] | 07/12/2026 | 3903 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -197,11 +197,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [x] | 07/12/2026 | ETU 2 |
-| Connexion avec mot de passe haché | [x] | 07/12/2026 | ETU 2 |
-| Déconnexion | [x] | 07/12/2026 | ETU 2 |
-| Protection des pages selon le rôle | [x] | 07/12/2026 | ETU 2 |
-| Contrôle des droits sur chaque route | [x] | 07/12/2026 | ETU 2 |
+| Inscription | [x] | 07/12/2026 | 3903 |
+| Connexion avec mot de passe haché | [x] | 07/12/2026 | 3903 |
+| Déconnexion | [x] | 07/12/2026 | 3903 |
+| Protection des pages selon le rôle | [x] | 07/12/2026 | 3903 |
+| Contrôle des droits sur chaque route | [x] | 07/12/2026 | 3903 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
