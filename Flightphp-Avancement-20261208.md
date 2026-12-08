@@ -73,7 +73,7 @@
 | Création d'une commande avec plusieurs lignes | [ ] | … | … |
 | Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
 | Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 08/12/2026 | ETU 2 |
 | Liste et détail d'une commande avec le client et les lignes | [x] | 08/12/2026 | les deux |
 | Un utilisateur ne modifie que ses propres commandes | [x] | 08/12/2026 | ETU 2 |
 | Annulation d'une commande par le gestionnaire | [x] | 08/12/2026 | 3903 |

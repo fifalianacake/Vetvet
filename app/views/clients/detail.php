@@ -48,6 +48,7 @@ $id = (int) $client['id'];
 				<tr>
 					<th>N°</th>
 					<th>Date</th>
+					<th>Statut</th>
 					<th>Total</th>
 				</tr>
 			</thead>
@@ -56,6 +57,7 @@ $id = (int) $client['id'];
 					<tr>
 						<td><a href="/factures/<?= (int) $facture['id'] ?>">Facture n° <?= (int) $facture['id'] ?></a></td>
 						<td><?= $date($facture['date']) ?></td>
+						<td><?= htmlspecialchars(\app\models\OrderModel::STATUTS[$facture['statut']]) ?></td>
 						<td><?= $ar($facture['prix_total']) ?></td>
 					</tr>
 				<?php } ?>

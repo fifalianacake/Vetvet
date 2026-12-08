@@ -89,7 +89,8 @@ class OrderController
         $this->app->render('factures/detail', [
             'facture' => $facture,
             'lignes' => $lignes,
-            'peutAnnuler' => in_array($user['role'], RoleMiddleware::GESTION, true)
+            'statutsSuivants' => in_array($user['role'], RoleMiddleware::GESTIONNAIRE, true)
+                ? OrderModel::TRANSITIONS[$facture['statut']] : []
         ], 'contenu');
         $this->app->render('layout', [
             'titre' => $titre,
@@ -98,9 +99,12 @@ class OrderController
         ]);
     }
 
-    public function annuler($id)
+    public function changerStatut($id)
     {
         $model = new OrderModel(Flight::db());
+        $nouveau = (string) $this->app->request()->data->statut;
+        $retour = '/factures/' . (int) $id;
+
         try {
             $facture = $model->find($id);
             if ($facture === null) {
@@ -108,16 +112,28 @@ class OrderController
                 return;
             }
             $this->exigerAcces($facture);
-            $model->annuler($id);
+
+            if (!in_array($nouveau, OrderModel::TRANSITIONS[$facture['statut']], true)) {
+                Flash::erreur('Ce changement de statut n’est pas possible pour une commande « '
+                    . OrderModel::STATUTS[$facture['statut']] . ' ».');
+                $this->app->redirect($retour);
+                return;
+            }
+
+            if (!$model->changerStatut($id, $facture['statut'], $nouveau)) {
+                Flash::avertissement('Le statut de cette commande vient d’être modifié par quelqu’un d’autre.');
+                $this->app->redirect($retour);
+                return;
+            }
         } catch (PDOException $e) {
             Journal::erreur($e);
-            Flash::erreur('La facture n’a pas pu être annulée. Réessayez dans un instant.');
-            $this->app->redirect('/factures/' . (int) $id);
+            Flash::erreur('Le statut n’a pas pu être modifié. Réessayez dans un instant.');
+            $this->app->redirect($retour);
             return;
         }
 
-        Flash::succes('Facture n° ' . (int) $id . ' de ' . $facture['client_nom'] . ' annulée');
-        $this->app->redirect($this->urlClient($facture) ?? '/clients');
+        Flash::succes('Facture n° ' . (int) $id . ' : statut passé à « ' . OrderModel::STATUTS[$nouveau] . ' »');
+        $this->app->redirect($retour);
     }
 
     private function proprietaireImpose()

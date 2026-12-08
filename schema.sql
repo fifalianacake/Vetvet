@@ -57,9 +57,9 @@ CREATE TABLE "Product" (
 CREATE TABLE "Order" (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     customer_id INTEGER NOT NULL REFERENCES "Customer" (id) ON UPDATE CASCADE,
-    -- Compte qui a créé la facture : un Utilisateur ne voit et ne modifie que les siennes
     user_id INTEGER NOT NULL REFERENCES "User" (id) ON UPDATE CASCADE,
     "date" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    statut TEXT NOT NULL DEFAULT 'draft' CHECK (statut IN ('draft', 'validated', 'delivered', 'cancelled')),
     prix_total NUMERIC NOT NULL DEFAULT 0 CHECK (prix_total >= 0),
     deleted_at TEXT DEFAULT NULL
 );
