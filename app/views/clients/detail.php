@@ -30,7 +30,7 @@ $id = (int) $client['id'];
 		<a class="bouton" href="/factures/new?customer_id=<?= $id ?>">Nouvelle facture</a>
 	</p>
 	<?php if ($peutSupprimer) { ?>
-		<form method="post" action="/clients/<?= $id ?>/delete">
+		<form method="post" action="/clients/<?= $id ?>/delete" data-confirmer="<?= htmlspecialchars('Supprimer le client ' . $client['nom'] . ' ?') ?>">
 			<button type="submit" class="bouton bouton-discret">Supprimer</button>
 		</form>
 	<?php } ?>

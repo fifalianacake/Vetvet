@@ -8,10 +8,10 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
+| Membre 1 (user git) | TojoRAK |
+| ETU 1 (numéro étudiant du membre 1) | 3910 |
+| Membre 2 (user git) | fifalianacake |
+| ETU 2 (numéro étudiant du membre 2) | 3903 |
 | Contexte choisi (gargote, papeterie, autre) | … |
 | Nom du projet | … |
 | Adresse du dépôt Git | … |

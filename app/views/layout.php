@@ -25,6 +25,7 @@ $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"
 	<title><?= htmlspecialchars($titre) ?> · VetVet</title>
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 	<link rel="stylesheet" href="/css/app.css">
+	<script nonce="<?= htmlspecialchars((string) Flight::get('csp_nonce')) ?>" src="/js/app.js" defer></script>
 </head>
 <body>
 	<header class="entete">

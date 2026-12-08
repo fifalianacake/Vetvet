@@ -61,7 +61,7 @@
                     <td class="actions-ligne">
                         <a href="/clients/<?= (int) $cli['id'] ?>/edit"><i class="bi bi-pencil"></i> Modifier</a>
                         <?php if ($peutSupprimer) { ?>
-                            <form action="/clients/<?= (int) $cli['id'] ?>/delete" method="POST">
+                            <form action="/clients/<?= (int) $cli['id'] ?>/delete" method="POST" data-confirmer="<?= htmlspecialchars('Supprimer le client ' . $cli['nom'] . ' ?') ?>">
                                 <button type="submit" class="bouton-lien"><i class="bi bi-trash"></i> Supprimer</button>
                             </form>
                         <?php } ?>
