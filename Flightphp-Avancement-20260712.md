@@ -242,9 +242,24 @@ Tests faits avec `curl`, en envoyant les requêtes directement, sans passer par 
 - [x] État « liste vide » présent
 - [x] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** 
 
----
+**Base** : le Bold Design System (Figma Community). Nous partons d'un design system existant plutôt que de tout créer. Il fournit déjà une palette déclinée en nuances, une échelle typographique, des ombres, des icônes et plus de 20 composants avec leurs états.
+
+**Couleurs** : turquoise et bleu clair. Le turquoise nous a fait penser à l'univers du médecin. Ce choix rejoint les usages du secteur : le bleu domine les logos de la santé, et les clients l'associent à la connaissance, la tranquillité, la sécurité et la confiance.
+
+**Composants** retenus parmi ceux du Bold Design System :
+Side Menu : le menu à gauche, différent selon le rôle.
+Breadcrumb : le fil d'Ariane (Clients › Rakoto Jean › Facture n° 124).
+Table : les listes de clients, de factures et d'actes, avec tri et pagination.
+Input, Select et Date picker : les formulaires client, facture et acte.
+File uploader : la photo d'un acte ou d'un produit.
+Button : principal en turquoise, secondaire, et danger en rouge pour supprimer.
+Modal : la confirmation de suppression.
+Alert et Toast : les messages de succès, d'erreur et d'alerte.
+Card et Chart : les indicateurs et les graphiques du tableau de bord.
+Tag : la catégorie d'un acte (Consultation, Vaccination…).
+Tooltip : l'aide au survol des icônes d'action.
 
 ## Étape 9 : Jalon de fin de séance
 
@@ -304,7 +319,4 @@ Une ligne par séance de travail.
 **Points à reprendre avec l'enseignant :**
 
 - La protection CSRF : nos formulaires `POST` n'ont pas de jeton ; comment et quand l'ajouter ?
-- Le blocage après 5 échecs de connexion est compté en session, donc contournable en supprimant le cookie : faut-il le stocker en base ?
-- La bonne façon de résoudre un conflit de fusion Git sans casser le code.
-- Suppression logique et clés étrangères : que doit-on afficher pour une facture dont le client est dans la corbeille ?
-- Le niveau 3 (mot de passe oublié, corbeille avec restauration, journal des actions), que nous n'avons pas abordé.
+

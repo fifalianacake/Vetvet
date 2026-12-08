@@ -12,9 +12,9 @@
 | ETU 1 (numéro étudiant du membre 1) | 3910 |
 | Membre 2 (user git) | fifalianacake |
 | ETU 2 (numéro étudiant du membre 2) | 3903 |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Contexte choisi (gargote, papeterie, autre) | clinique véterinaire |
+| Nom du projet | Vetvet |
+| Adresse du dépôt Git | https://github.com/fifalianacake/Vetvet |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
