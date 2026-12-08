@@ -1,7 +1,7 @@
 <section class="carte carte-large">
     <div class="titre-page">
         <h1>Clients</h1>
-        <?php if ($peutSupprimer) { ?>
+        <?php if ($peutModifier) { ?>
             <a class="bouton" href="/clients/create"><i class="bi bi-person-plus"></i> Nouveau client</a>
         <?php } ?>
     </div>
@@ -47,7 +47,7 @@
             <th><?= lienTri('nom', 'Nom', $tri, $ordre, $filtres, $nbParPage) ?></th>
             <th><?= lienTri('telephone', 'Telephone', $tri, $ordre, $filtres, $nbParPage) ?></th>
             <th><?= lienTri('email', 'Email', $tri, $ordre, $filtres, $nbParPage) ?></th>
-            <?php if ($peutSupprimer) { ?>
+            <?php if ($peutModifier) { ?>
                 <th>Action</th>
             <?php } ?>
         </tr>
@@ -57,12 +57,14 @@
                 <td><a href="/clients/<?= (int) $cli['id'] ?>"><?= htmlspecialchars($cli['nom']) ?></a></td>
                 <td><?= htmlspecialchars($cli['telephone'] ?? '') ?></td>
                 <td><?= htmlspecialchars($cli['email'] ?? '') ?></td>
-                <?php if ($peutSupprimer) { ?>
+                <?php if ($peutModifier) { ?>
                     <td class="actions-ligne">
                         <a href="/clients/<?= (int) $cli['id'] ?>/edit"><i class="bi bi-pencil"></i> Modifier</a>
-                        <form action="/clients/<?= (int) $cli['id'] ?>/delete" method="POST">
-                            <button type="submit" class="bouton-lien"><i class="bi bi-trash"></i> Supprimer</button>
-                        </form>
+                        <?php if ($peutSupprimer) { ?>
+                            <form action="/clients/<?= (int) $cli['id'] ?>/delete" method="POST">
+                                <button type="submit" class="bouton-lien"><i class="bi bi-trash"></i> Supprimer</button>
+                            </form>
+                        <?php } ?>
                     </td>
                 <?php } ?>
 

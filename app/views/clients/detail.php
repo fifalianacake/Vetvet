@@ -4,7 +4,8 @@
  * @var array<int,array<string,mixed>> $factures les plus récentes en premier
  * @var float $totalDepense
  * @var string|null $derniereVisite
- * @var bool $peutSupprimer
+ * @var bool $peutModifier gestionnaire et administrateur
+ * @var bool $peutSupprimer administrateur seulement
  */
 
 $ar = fn($montant) => number_format((float) $montant, 0, ',', ' ') . ' Ar';
@@ -23,7 +24,7 @@ $id = (int) $client['id'];
 	</dl>
 
 	<p class="actions">
-		<?php if ($peutSupprimer) { ?>
+		<?php if ($peutModifier) { ?>
 			<a class="bouton" href="/clients/<?= $id ?>/edit"><i class="bi bi-pencil"></i> Modifier</a>
 		<?php } ?>
 		<a class="bouton" href="/factures/new?customer_id=<?= $id ?>">Nouvelle facture</a>
