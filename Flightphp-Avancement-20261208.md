@@ -54,10 +54,10 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tables `Category` et `Product` ajoutées au schéma | [x] | 07/12/2026 | les deux |
-| Liste des produits avec leur catégorie | [ ] | … | … |
+| Liste des produits avec leur catégorie | [x] | 8/12/26 | 3910 |
 | Détail d'un produit | [x] | 08/12/2026 | 3903 |
 | Création et modification d'un produit (prix, stock, catégorie) | [x] | 08/12/2026 | 3910 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 08/12/2026 | 3903 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
