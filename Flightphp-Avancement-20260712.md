@@ -30,8 +30,8 @@
 | 5 | Modèle de données et base SQLite | Terminé | 07/12/2026 |
 | 6 | Première entité de bout en bout (clients) | Terminé | 07/12/2026 |
 | 7 | Authentification et rôles | Terminé | 07/12/2026 |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 8 | Maquettes et retours visuels | Terminé | 08/12/2026 |
+| 9 | Jalon de fin de séance | Terminé | 08/12/2026 |
 
 ---
 
@@ -263,10 +263,10 @@ Tooltip : l'aide au survol des icônes d'action.
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
 
@@ -279,7 +279,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 7/12/26 | 8h | Conception,Application,tests | Design,Avancement | … |
-|  |  |  |  | … |
+| 8/12/2026 | 1h30 | Design, Avancement |  | … |
 
 ---
 
@@ -287,8 +287,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | Navigation,listes,formulaires |
-| Membre 2 | Authentification,autorisation,details,suppresion,retour clients |
+| Membre 1 | Navigation, listes, formulaires, Design |
+| Membre 2 | Authentification, autorisation, details, suppresion, retour clients |
 
 ---
 
