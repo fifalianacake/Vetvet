@@ -319,4 +319,5 @@ Une ligne par séance de travail.
 **Points à reprendre avec l'enseignant :**
 
 - La protection CSRF : nos formulaires `POST` n'ont pas de jeton ; comment et quand l'ajouter ?
+- Les index : On ne comprend pas ce que c'est et comment ça fonctionne
 
