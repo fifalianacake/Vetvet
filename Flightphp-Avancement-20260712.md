@@ -42,9 +42,13 @@
 - [x] `.gitignore` en place (au minimum `vendor/`)
 - [x] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape :** …
+**Répartition du travail pour cette étape :** 
+- Contexte et nom du projet : les deux
+- Dépot Git : les deux : ETU 2
+- `.gitignore` en place : ETU 1
+- Règles de travail : les deux 
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** Pas de difficulté pour cette étape
 
 ---
 
@@ -55,7 +59,7 @@
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [x] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** …
+**Difficultés rencontrées et solutions trouvées :** Pas de difficultés car les environnements étaient déjà quasiment identiques avant le projet 
 
 ---
 
@@ -133,7 +137,7 @@
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+- Nous avons gardé : User, Customer, Category, Product, Order, OrderLine. Des contraintes d'unicité ont été utilisée sur les emails, les libellés de categorie et de roles et pour le couple (OrderLine, Product) pour garder la règle de "Un seul produit par ligne de commande". Nous avons géré la suppression logique en utilisant directement un timestamp pour la date de suppression, la colonne est Nulle pour des données actives. 
 
 **Difficultés rencontrées :** …
 

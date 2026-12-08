@@ -70,3 +70,15 @@ CREATE TABLE "OrderLine" (
     pu NUMERIC NOT NULL CHECK (pu >= 0),
     deleted_at TEXT DEFAULT NULL
 );
+
+CREATE UNIQUE INDEX uq_role_libelle      ON "Role"(libelle)                 WHERE deleted_at IS NULL;
+CREATE UNIQUE INDEX uq_user_email        ON "User"(email)                   WHERE deleted_at IS NULL;
+CREATE UNIQUE INDEX uq_customer_email    ON "Customer"(email)               WHERE deleted_at IS NULL;
+CREATE UNIQUE INDEX uq_category_libelle  ON "Category"(libelle)             WHERE deleted_at IS NULL;
+CREATE UNIQUE INDEX uq_orderline_produit ON "OrderLine"(order_id, product_id) WHERE deleted_at IS NULL;
+
+CREATE INDEX idx_user_role         ON "User"(id_role);
+CREATE INDEX idx_product_category  ON "Product"(category_id);
+CREATE INDEX idx_order_customer    ON "Order"(customer_id);
+CREATE INDEX idx_orderline_order   ON "OrderLine"(order_id);
+CREATE INDEX idx_orderline_product ON "OrderLine"(product_id);
