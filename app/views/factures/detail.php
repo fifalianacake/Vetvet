@@ -1,0 +1,84 @@
+<?php
+/**
+ * @var array<string,mixed> $facture id, date, prix_total, customer_id, client_nom, client_supprime
+ * @var array<int,array<string,mixed>> $lignes qty, pu, total_ligne, libelle, categorie, photo_url…
+ * @var bool $peutAnnuler gestionnaire et administrateur
+ */
+
+$ar = fn($montant) => number_format((float) $montant, 0, ',', ' ') . ' Ar';
+$id = (int) $facture['id'];
+$clientId = (int) $facture['customer_id'];
+?>
+<section class="carte carte-large">
+	<h1>Facture n° <?= $id ?></h1>
+
+	<dl>
+		<dt>Date</dt>
+		<dd><?= date('d/m/Y à H:i', strtotime($facture['date'])) ?></dd>
+		<dt>Client</dt>
+		<dd>
+			<?php if ($facture['client_supprime'] === null) { ?>
+				<a href="/clients/<?= $clientId ?>"><?= htmlspecialchars($facture['client_nom']) ?></a>
+			<?php } else { ?>
+				<?= htmlspecialchars($facture['client_nom']) ?> (client supprimé)
+			<?php } ?>
+		</dd>
+	</dl>
+
+	<?php if ($lignes === []) { ?>
+		<p>Cette facture ne contient aucune ligne.</p>
+	<?php } else { ?>
+		<table>
+			<thead>
+				<tr>
+					<th>Acte / produit</th>
+					<th>Catégorie</th>
+					<th>Quantité</th>
+					<th>Prix unitaire</th>
+					<th>Total</th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ($lignes as $ligne) { ?>
+					<tr>
+						<td>
+							<?php if ($ligne['photo_url'] !== null) { ?>
+								<img src="<?= htmlspecialchars($ligne['photo_url']) ?>" alt="" width="40" height="40">
+							<?php } ?>
+							<?php if ($ligne['produit_supprime'] === null) { ?>
+								<a href="/produits/<?= (int) $ligne['product_id'] ?>"><?= htmlspecialchars($ligne['libelle']) ?></a>
+							<?php } else { ?>
+								<?= htmlspecialchars($ligne['libelle']) ?>
+							<?php } ?>
+						</td>
+						<td><?= htmlspecialchars($ligne['categorie']) ?></td>
+						<td><?= (int) $ligne['qty'] ?></td>
+						<td><?= $ar($ligne['pu']) ?></td>
+						<td><?= $ar($ligne['total_ligne']) ?></td>
+					</tr>
+				<?php } ?>
+			</tbody>
+			<tfoot>
+				<tr>
+					<th colspan="4" scope="row">Total de la facture</th>
+					<td><strong><?= $ar($facture['prix_total']) ?></strong></td>
+				</tr>
+			</tfoot>
+		</table>
+	<?php } ?>
+
+	<p class="actions">
+		<button type="button" class="bouton" data-imprimer><i class="bi bi-printer"></i> Imprimer</button>
+		<?php if ($facture['client_supprime'] === null) { ?>
+			<a class="bouton bouton-discret" href="/clients/<?= $clientId ?>"><i class="bi bi-arrow-left"></i> Retour à la fiche client</a>
+		<?php } else { ?>
+			<a class="bouton bouton-discret" href="/clients"><i class="bi bi-arrow-left"></i> Retour aux clients</a>
+		<?php } ?>
+	</p>
+	<?php if ($peutAnnuler) { ?>
+		<form method="post" action="/factures/<?= $id ?>/annuler" class="actions"
+			data-confirmer="<?= htmlspecialchars('Annuler la facture n° ' . $id . ' de ' . $facture['client_nom'] . ' (' . $ar($facture['prix_total']) . ') ?') ?>">
+			<button type="submit" class="bouton bouton-discret"><i class="bi bi-x-circle"></i> Annuler la facture</button>
+		</form>
+	<?php } ?>
+</section>

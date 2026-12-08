@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\CustomerController;
+use app\controllers\OrderController;
 use app\controllers\ProductController;
 use app\controllers\AuthController;
 use app\middlewares\AuthMiddleware;
@@ -25,7 +26,6 @@ $app->map('notFound', function () use ($app) {
 	$app->halt(404, $page);
 });
 
-// Page 500 sans SQL ni trace : le détail va dans app/log/erreurs.log.
 $app->map('error', function (Throwable $e) use ($app) {
 	$reference = Journal::erreur($e);
 	try {
@@ -61,8 +61,9 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/clients', [CustomerController::class, 'list']);
 		$router->get('/clients/@id:[0-9]+', [CustomerController::class, 'detail']);
 		$router->get('/produits/@id:[0-9]+', [ProductController::class, 'detail']);
+		$router->get('/factures/@id:[0-9]+', [OrderController::class, 'detail']);
 
-		// Gestionnaire, Administrateur : création et modification
+		// Gestionnaire, Administrateur : création, modification, annulation d'une facture
 		$router->group('', function (Router $router) {
 			$router->get('/clients/create', [CustomerController::class, 'showCreate']);
 			$router->post('/clients/create', [CustomerController::class, 'create']);
@@ -70,6 +71,7 @@ $router->group('', function (Router $router) use ($app) {
 			$router->post('/clients/@id:[0-9]+/edit', [CustomerController::class, 'edit']);
 			$router->get('/produits/@id:[0-9]+/edit', [ProductController::class, 'showEdit']);
 			$router->post('/produits/@id:[0-9]+/edit', [ProductController::class, 'edit']);
+			$router->post('/factures/@id:[0-9]+/annuler', [OrderController::class, 'annuler']);
 		}, [new RoleMiddleware($app, RoleMiddleware::GESTION)]);
 
 		// Administrateur : suppressions

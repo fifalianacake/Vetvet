@@ -4,3 +4,9 @@ document.addEventListener('submit', function (event) {
 		event.preventDefault();
 	}
 });
+
+document.addEventListener('click', function (event) {
+	if (event.target.closest('[data-imprimer]')) {
+		window.print();
+	}
+});

@@ -29,14 +29,7 @@ class ProductController
             return;
         }
 
-        $photo = null;
-        if (!empty($produit['photo'])) {
-            $fichier = basename($produit['photo']);
-            $racinePublique = __DIR__ . '/../../public';
-            if (is_file($racinePublique . ProductModel::DOSSIER_PHOTOS . $fichier)) {
-                $photo = ProductModel::DOSSIER_PHOTOS . rawurlencode($fichier);
-            }
-        }
+        $photo = ProductModel::urlPhoto($produit['photo']);
 
         $this->app->render('produits/detail', [
             'produit' => $produit,
