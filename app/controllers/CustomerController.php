@@ -54,7 +54,8 @@ class CustomerController
             'filtres' => $filtres,
             'tri' => $tri,
             'ordre' => $ordre,
-            'peutSupprimer' => in_array($this->app->get('user')['role'], RoleMiddleware::GESTION, true)
+            'peutModifier' => in_array($this->app->get('user')['role'], RoleMiddleware::GESTION, true),
+            'peutSupprimer' => in_array($this->app->get('user')['role'], RoleMiddleware::ADMIN, true)
         ]);
 
 
@@ -77,7 +78,8 @@ class CustomerController
             'factures' => $factures,
             'totalDepense' => array_sum(array_column($factures, 'prix_total')),
             'derniereVisite' => $factures[0]['date'] ?? null,
-            'peutSupprimer' => in_array($user['role'], RoleMiddleware::GESTION, true)
+            'peutModifier' => in_array($user['role'], RoleMiddleware::GESTION, true),
+            'peutSupprimer' => in_array($user['role'], RoleMiddleware::ADMIN, true)
         ]);
     }
 

@@ -157,7 +157,32 @@
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+**Organisation du code**
+
+- **Séparation contrôleur / modèle / vue** (`app/controllers`, `app/models`, `app/views`) : le contrôleur lit la requête et décide de la réponse, le modèle contient tout le SQL, la vue ne fait qu'afficher. Une requête SQL ne se trouve donc qu'à un seul endroit.
+- **Gabarit commun** (`layout.php`) et vue partielle pour les messages (`partials/flash.php`) : le menu, le fil d'Ariane et les messages sont écrits une seule fois.
+- **Droits dans les routes, par middleware** : `AuthMiddleware` (connexion obligatoire) et `RoleMiddleware` (rôles autorisés) sont posés sur des groupes de routes dans `routes.php`. Tout est refusé par défaut, sauf `/login` et `/register`, et on voit d'un coup d'œil qui a accès à quoi.
+- **La session ne contient que l'id de l'utilisateur** : le compte et son rôle sont relus en base à chaque requête, donc un changement de rôle ou une suppression de compte s'applique immédiatement.
+- **Configuration hors du dépôt** : le chemin de la base et les réglages sont dans `config.php`, ignoré par Git ; `config_sample.php` sert de modèle.
+
+**Gestion des erreurs**
+
+- **Rien de technique à l'écran** : en mode production, une erreur non prévue affiche une page 500 avec une référence ; le détail (message SQL, trace) est écrit dans `app/log/erreurs.log` avec la même référence. En développement, on garde l'écran détaillé de Tracy.
+- **Pages 403 et 404 claires**, avec un lien de retour : accès interdit, identifiant inexistant ou client supprimé.
+- **Erreurs de base attendues** : la suppression est entourée d'un `try/catch (PDOException)` et affiche « Le client n'a pas pu être supprimé. Réessayez dans un instant. »
+- **Messages flash** en session, affichés une seule fois, avec une icône et un libellé (pas seulement une couleur).
+- **Connexion** : un seul message, « E-mail ou mot de passe incorrect », pour ne pas révéler si un compte existe ; blocage 15 minutes après 5 échecs.
+
+**Validation**
+
+- **Toujours côté serveur**, dans le modèle (`UserModel::valider`, `CustomerModel::valider`) ; les attributs HTML (`required`, `maxlength`) ne servent qu'au confort.
+- **La base comme dernier filet** : contraintes `CHECK`, `NOT NULL`, index `UNIQUE` sur l'e-mail des comptes, et `PRAGMA foreign_keys = ON` à chaque connexion.
+- **Requêtes préparées partout** contre l'injection SQL ; la colonne de tri est comparée à une liste blanche avant d'être placée dans la requête.
+- **Sorties échappées** avec `htmlspecialchars` contre le XSS.
+- **Mots de passe** : `password_hash` / `password_verify`, 8 caractères minimum, e-mail enregistré en minuscules.
+- **Règles métier vérifiées avant d'agir** : on compte les factures d'un client avant de le supprimer, pour afficher « Ce client a 3 factures… » plutôt qu'une erreur SQL.
+- **Suppression en POST uniquement**, et suppression logique (`deleted_at`) pour pouvoir restaurer.
+
 
 ---
 
