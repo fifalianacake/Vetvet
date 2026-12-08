@@ -10,6 +10,20 @@ class OrderModel
         $this->db = $db;
     }
 
+    public const STATUTS = [
+        'draft' => 'Brouillon',
+        'validated' => 'Validée',
+        'delivered' => 'Livrée',
+        'cancelled' => 'Annulée'
+    ];
+
+    public const TRANSITIONS = [
+        'draft' => ['validated', 'cancelled'],
+        'validated' => ['delivered', 'cancelled'],
+        'delivered' => [],
+        'cancelled' => []
+    ];
+
     public const TRIS = ['id' => 'o.id', 'date' => 'o."date"', 'client' => 'c.nom', 'total' => 'o.prix_total'];
 
     // $filtres['user_id'] non nul : seulement les factures créées par ce compte
@@ -44,7 +58,7 @@ class OrderModel
 
     public function listFiltree($filtres, $tri, $ordre, $limit, $offset)
     {
-        $stmt = $this->db->prepare('SELECT o.id, o."date", o.prix_total, o.customer_id,
+        $stmt = $this->db->prepare('SELECT o.id, o."date", o.statut, o.prix_total, o.customer_id,
                 c.nom AS client_nom, c.deleted_at AS client_supprime
             FROM "Order" o
             JOIN "Customer" c ON c.id = o.customer_id
@@ -69,7 +83,7 @@ class OrderModel
 
     public function find($id)
     {
-        $stmt = $this->db->prepare('SELECT o.id, o."date", o.prix_total, o.customer_id, o.user_id,
+        $stmt = $this->db->prepare('SELECT o.id, o."date", o.statut, o.prix_total, o.customer_id, o.user_id,
                 c.nom AS client_nom, c.deleted_at AS client_supprime, u.nom AS cree_par
             FROM "Order" o
             JOIN "Customer" c ON c.id = o.customer_id
@@ -144,12 +158,13 @@ class OrderModel
     // Enregistre la commande et ses lignes en une seule transaction ; retourne l'id de la commande.
     // Dénormalisation : le prix de chaque ligne est COPIÉ depuis le pu actuel du produit, en SQL,
     // pour que la facture garde son montant même si le prix du produit change plus tard.
-    public function creer($customerId, $lignes)
+    // $userId : compte connecté qui crée la commande (pris dans la session, jamais dans le formulaire).
+    public function creer($customerId, $lignes, $userId)
     {
         $this->db->beginTransaction();
         try {
-            $stmt = $this->db->prepare('INSERT INTO "Order" (customer_id, "date") VALUES (?, ?)');
-            $stmt->execute([(int) $customerId, date('Y-m-d H:i:s')]);
+            $stmt = $this->db->prepare('INSERT INTO "Order" (customer_id, user_id, "date") VALUES (?, ?, ?)');
+            $stmt->execute([(int) $customerId, (int) $userId, date('Y-m-d H:i:s')]);
             $orderId = (int) $this->db->lastInsertId();
 
             $insertLigne = $this->db->prepare('INSERT INTO "OrderLine" (order_id, product_id, qty, pu)
@@ -183,19 +198,11 @@ class OrderModel
         }
     }
 
-    public function annuler($id)
+    // Le WHERE sur l'ancien statut évite d'écraser un changement fait entre-temps par quelqu'un d'autre
+    public function changerStatut($id, $ancien, $nouveau)
     {
-        $maintenant = date('Y-m-d H:i:s');
-        $this->db->beginTransaction();
-        try {
-            $stmt = $this->db->prepare('UPDATE "OrderLine" SET deleted_at = ? WHERE order_id = ? AND deleted_at IS NULL');
-            $stmt->execute([$maintenant, (int) $id]);
-            $stmt = $this->db->prepare('UPDATE "Order" SET deleted_at = ? WHERE id = ? AND deleted_at IS NULL');
-            $stmt->execute([$maintenant, (int) $id]);
-            $this->db->commit();
-        } catch (\PDOException $e) {
-            $this->db->rollBack();
-            throw $e;
-        }
+        $stmt = $this->db->prepare('UPDATE "Order" SET statut = ? WHERE id = ? AND statut = ? AND deleted_at IS NULL');
+        $stmt->execute([$nouveau, (int) $id, $ancien]);
+        return $stmt->rowCount() > 0;
     }
 }

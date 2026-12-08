@@ -37,10 +37,10 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 08/12/2026 |
-| 2 | Commandes et lignes de commande | À faire | … |
+| 2 | Commandes et lignes de commande | Terminé | 08/12/2026 |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 5 | Suppression logique et suppression définitive | Terminé | … |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
@@ -73,7 +73,7 @@
 | Création d'une commande avec plusieurs lignes | [x] | 08/12/2026 | 3910 |
 | Prix unitaire copié dans la ligne (`unit_price`) | [x] | 08/12/2026 | 3910 |
 | Total de la commande recalculé à chaque modification des lignes | [x] | 08/12/2026 | 3910 |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 08/12/2026 | 3903 |
 | Liste et détail d'une commande avec le client et les lignes | [x] | 08/12/2026 | les deux |
 | Un utilisateur ne modifie que ses propres commandes | [x] | 08/12/2026 | ETU 2 |
 | Annulation d'une commande par le gestionnaire | [x] | 08/12/2026 | 3903 |

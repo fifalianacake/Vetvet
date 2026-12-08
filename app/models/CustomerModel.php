@@ -62,7 +62,7 @@ class CustomerModel
     }
     public function factures($id, $userId = null)
     {
-        $stmt = $this->db->prepare('SELECT id, "date", prix_total FROM "Order"
+        $stmt = $this->db->prepare('SELECT id, "date", statut, prix_total FROM "Order"
             WHERE customer_id = :client AND deleted_at IS NULL
             AND (:user IS NULL OR user_id = :user)
             ORDER BY "date" DESC, id DESC');

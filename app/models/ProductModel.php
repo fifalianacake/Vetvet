@@ -32,7 +32,8 @@ class ProductModel
                 (SELECT COUNT(DISTINCT l.order_id)
                  FROM "OrderLine" l
                  JOIN "Order" o ON o.id = l.order_id
-                 WHERE l.product_id = p.id AND l.deleted_at IS NULL AND o.deleted_at IS NULL) AS nb_factures
+                 WHERE l.product_id = p.id AND l.deleted_at IS NULL AND o.deleted_at IS NULL
+                   AND o.statut <> \'cancelled\') AS nb_factures
             FROM "Product" p
             JOIN "Category" c ON c.id = p.category_id
             WHERE p.id = ? AND p.deleted_at IS NULL');

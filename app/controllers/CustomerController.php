@@ -78,7 +78,7 @@ class CustomerController
         $this->page('clients/detail', $client['nom'], [['Clients', '/clients'], [$client['nom'], null]], [
             'client' => $client,
             'factures' => $factures,
-            'totalDepense' => array_sum(array_column($factures, 'prix_total')),
+            'totalDepense' => array_sum(array_map(fn($f) => $f['statut'] === 'cancelled' ? 0 : $f['prix_total'], $factures)),
             'derniereVisite' => $factures[0]['date'] ?? null,
             'peutModifier' => in_array($user['role'], RoleMiddleware::GESTION, true),
             'peutSupprimer' => in_array($user['role'], RoleMiddleware::ADMIN, true)

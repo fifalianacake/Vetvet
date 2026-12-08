@@ -75,13 +75,13 @@ $router->group('', function (Router $router) use ($app) {
 			$router->post('/clients/@id:[0-9]+/edit', [CustomerController::class, 'edit']);
 			$router->get('/produits/@id:[0-9]+/edit', [ProductController::class, 'showEdit']);
 			$router->post('/produits/@id:[0-9]+/edit', [ProductController::class, 'edit']);
-			$router->post('/factures/@id:[0-9]+/annuler', [OrderController::class, 'annuler']);
 		}, [new RoleMiddleware($app, RoleMiddleware::GESTION)]);
 
 		// Gestionnaire 
 		$router->group('', function (Router $router) {
 			$router->get('/product/create', [ProductController::class, 'showCreate']);
 			$router->post('/product/create', [ProductController::class, 'create']);
+			$router->post('/factures/@id:[0-9]+/statut', [OrderController::class, 'changerStatut']);
 		}, [new RoleMiddleware($app, RoleMiddleware::GESTIONNAIRE)]);
 
 		// Utilisateur, Administrateur : saisie des commandes
