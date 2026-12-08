@@ -194,7 +194,21 @@
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+Tests faits avec `curl`, en envoyant les requêtes directement, sans passer par les boutons :
+
+| Test | Résultat |
+|---|---|
+| Visiteur non connecté : ouvrir `/clients`, `/clients/1`, ou envoyer `POST /clients/11/delete` | Redirection vers `/login`, rien n'est affiché ni supprimé |
+| Secrétaire (Utilisateur) : envoyer directement `POST /clients/11/delete`, alors que le bouton ne lui est pas affiché | Page 403 « Vous n'avez pas accès à cette page », le client n'est pas supprimé |
+| Secrétaire : ouvrir `/clients/1/edit` ou envoyer `POST /clients/1/edit` | Page 403 |
+| Gestionnaire : envoyer `POST /clients/11/delete` (suppression réservée à l'administrateur) | Page 403, le client n'est pas supprimé |
+| Secrétaire : ajouter `role=Administrateur&id_role=3` dans le formulaire envoyé | Ignoré, toujours 403 : le rôle est relu en base à partir de la session, jamais pris dans la requête |
+| Changer l'identifiant dans l'adresse : `/clients/999` (inexistant) et `/clients/12` (client supprimé) | Page 404 « Page introuvable » avec un lien de retour |
+| Ouvrir `/clients/1/delete` dans la barre d'adresse (GET) | Erreur 405 : la suppression n'accepte que POST |
+| Rétrograder un gestionnaire en base pendant qu'il est connecté, puis réessayer une action réservée | Refusé dès la requête suivante (403), sans attendre une reconnexion |
+| Connexion avec un e-mail inconnu, un mauvais mot de passe ou un compte supprimé | Même message « E-mail ou mot de passe incorrect » dans les trois cas |
+| 6 tentatives de connexion fausses à la suite | Blocage à la 5ᵉ : « Trop de tentatives. Réessayez dans 15 minutes. », même avec le bon mot de passe |
+
 
 ---
 
