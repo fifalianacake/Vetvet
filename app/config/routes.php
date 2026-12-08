@@ -3,6 +3,7 @@
 use app\controllers\CustomerController;
 use app\controllers\ProductController;
 use app\controllers\AuthController;
+use app\controllers\ProductController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -18,8 +19,8 @@ use flight\net\Router;
 $app->map('notFound', function () use ($app) {
 	$view = $app->view();
 	$page = $view->fetch('layout', [
-		'titre'   => 'Page introuvable',
-		'user'    => $app->get('user'),
+		'titre' => 'Page introuvable',
+		'user' => $app->get('user'),
 		'contenu' => $view->fetch('errors/404'),
 	]);
 	$app->halt(404, $page);
@@ -31,8 +32,8 @@ $app->map('error', function (Throwable $e) use ($app) {
 	try {
 		$view = $app->view();
 		$page = $view->fetch('layout', [
-			'titre'   => 'Erreur',
-			'user'    => $app->get('user'),
+			'titre' => 'Erreur',
+			'user' => $app->get('user'),
 			'contenu' => $view->fetch('errors/500', ['reference' => $reference]),
 		]);
 	} catch (Throwable $t) {
@@ -78,6 +79,9 @@ $router->group('', function (Router $router) use ($app) {
 		// Administrateur : comptes et rôles, corbeille, suppression définitive
 		$router->group('/admin', function (Router $router) {
 		}, [new RoleMiddleware($app, RoleMiddleware::ADMIN)]);
+
+		$router->get('/product/create', [ProductController::class, 'showCreate']);
+		$router->post('/product/create', [ProductController::class, 'create']);
 
 	}, [AuthMiddleware::class]);
 

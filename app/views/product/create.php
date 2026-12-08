@@ -1,0 +1,36 @@
+<section class="carte">
+    <h1>Nouveau Produit</h1>
+
+    <?php if (count($erreurs) > 0) { ?>
+        <p class="message message-erreur" role="alert">Le formulaire contient des erreurs.</p>
+    <?php } ?>
+
+    <!-- novalidate : on laisse le serveur faire toute la validation -->
+    <form action="/product/create" method="POST" novalidate>
+        <label for="libelle">Libelle <span class="requis" aria-hidden="true">*</span></label>
+        <input type="text" id="libelle" name="libelle" <?= isset($erreurs['libelle']) ? 'aria-invalid="true" ' : '' ?>value="<?= htmlspecialchars($anciens['libelle']) ?>">
+        <?php if (isset($erreurs['libelle'])) { ?>
+            <p class="erreur-champ"><?= htmlspecialchars($erreurs['libelle']) ?> <i class="bi bi-info-circle-fill" aria-hidden="true"></i></p>
+        <?php } ?>
+
+        <label for="pu">Prix Unitaire</label>
+        <input type="number" id="pu" name="pu" placeholder="Ex. 25000" <?= isset($erreurs['pu']) ? 'aria-invalid="true" ' : '' ?>value="<?= htmlspecialchars($anciens['pu']) ?>">
+        <?php if (isset($erreurs['pu'])) { ?>
+            <p class="erreur-champ"><?= htmlspecialchars($erreurs['pu']) ?> <i class="bi bi-info-circle-fill" aria-hidden="true"></i></p>
+        <?php } ?>
+
+        <label for="category_id">Categorie</label>
+
+
+        <select name="category_id" id="category_id">
+            <?php foreach($categories as $cat){ ?> 
+                <option value="<?= htmlspecialchars($cat['id']) ?>"><?= htmlspecialchars($cat['libelle']) ?></option>
+            <?php } ?> 
+        </select>
+
+        <p class="actions">
+            <button type="submit" class="bouton"><i class="bi bi-check-lg"></i> Enregistrer</button>
+            <a class="bouton bouton-discret" href="/clients"><i class="bi bi-arrow-left"></i> Retour à la liste</a>
+        </p>
+    </form>
+</section>

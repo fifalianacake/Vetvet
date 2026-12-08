@@ -155,7 +155,7 @@ label { display: block; margin: var(--e-4) 0 var(--e-1); font-weight: 600; color
 .requis { color: var(--danger); }
 .aide { font-weight: 400; color: var(--texte-2); font-size: 13px; }
 
-input[type="text"], input[type="email"], input[type="password"], select {
+input[type="text"], input[type="email"], input[type="password"], input[type="number"], select {
 	width: 100%;
 	height: var(--h-controle);
 	padding: 0 var(--e-3);
@@ -167,8 +167,20 @@ input[type="text"], input[type="email"], input[type="password"], select {
 }
 input::placeholder { color: var(--placeholder); }
 input:focus, select:focus { outline: none; border-color: var(--turquoise); box-shadow: 0 0 0 2px var(--turquoise-clair); }
-input[aria-invalid="true"] { border-color: var(--danger); }
-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 2px var(--danger-clair); }
+input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--danger); }
+input[aria-invalid="true"]:focus, select[aria-invalid="true"]:focus { box-shadow: 0 0 0 2px var(--danger-clair); }
+
+/* Liste déroulante : flèche du navigateur remplacée par un chevron gris, comme les autres champs */
+select {
+	appearance: none;
+	-webkit-appearance: none;
+	padding-right: 36px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235b6470' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right var(--e-3) center;
+	cursor: pointer;
+}
+select:hover { border-color: var(--texte-2); }
 
 /* Erreur sous le champ : texte rouge + icône ⓘ */
 .erreur-champ { display: flex; align-items: center; gap: var(--e-2); margin: var(--e-1) 0 0; color: var(--danger-texte); font-size: 14px; }
