@@ -155,7 +155,7 @@ label { display: block; margin: var(--e-4) 0 var(--e-1); font-weight: 600; color
 .requis { color: var(--danger); }
 .aide { font-weight: 400; color: var(--texte-2); font-size: 13px; }
 
-input[type="text"], input[type="email"], input[type="password"], input[type="number"], select {
+input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], select {
 	width: 100%;
 	height: var(--h-controle);
 	padding: 0 var(--e-3);
@@ -188,7 +188,7 @@ select:hover { border-color: var(--texte-2); }
 
 /* ---------- Recherche / filtres (Bold : Search) ---------- */
 .filtres { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-bottom: var(--e-3); }
-.filtres select { width: auto; }
+.filtres select, .filtres input[type="date"] { width: auto; }
 .champ-recherche { position: relative; flex: 1 1 150px; min-width: 0; }
 .champ-recherche i { position: absolute; left: var(--e-3); top: 50%; transform: translateY(-50%); color: var(--texte-2); pointer-events: none; }
 .champ-recherche input { padding-left: 38px; }

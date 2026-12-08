@@ -62,6 +62,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/clients/@id:[0-9]+', [CustomerController::class, 'detail']);
 		$router->get('/produits', [ProductController::class, 'list']);
 		$router->get('/produits/@id:[0-9]+', [ProductController::class, 'detail']);
+		$router->get('/factures', [OrderController::class, 'list']);
 		$router->get('/factures/@id:[0-9]+', [OrderController::class, 'detail']);
 
 		// Gestionnaire, Administrateur 

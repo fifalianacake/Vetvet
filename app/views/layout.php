@@ -1,12 +1,5 @@
 <?php
-/**
- * Gabarit commun à toutes les pages.
- *
- * @var string $titre
- * @var string $contenu HTML de la page, déjà rendu
- * @var array<string,mixed>|null $user compte connecté, null pour un visiteur
- * @var array<int,array{0:string,1:?string}> $filAriane (facultatif) [libellé, url] ; url null = page actuelle
- */
+
 
 use app\middlewares\RoleMiddleware;
 
@@ -14,7 +7,6 @@ $filAriane = $filAriane ?? [];
 $chemin = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $peutGerer = !empty($user) && in_array($user['role'], RoleMiddleware::GESTION, true);
 
-// Classe "actif" sur l'entrée du menu correspondant à la page courante
 $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"' : '';
 ?>
 <!DOCTYPE html>
@@ -47,6 +39,7 @@ $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"
 			<a href="/"<?= $actif($chemin === '/') ?>><i class="bi bi-house"></i> Accueil</a>
 			<a href="/clients"<?= $actif(str_starts_with($chemin, '/clients') && $chemin !== '/clients/create') ?>><i class="bi bi-people"></i> Clients</a>
 			<a href="/produits"<?= $actif(str_starts_with($chemin, '/produits') || str_starts_with($chemin, '/product')) ?>><i class="bi bi-box-seam"></i> Produits</a>
+			<a href="/factures"<?= $actif(str_starts_with($chemin, '/factures')) ?>><i class="bi bi-receipt"></i> Commandes</a>
 			<?php if ($peutGerer) { ?>
 				<a href="/clients/create"<?= $actif($chemin === '/clients/create') ?>><i class="bi bi-person-plus"></i> Nouveau client</a>
 			<?php } ?>
