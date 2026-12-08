@@ -61,7 +61,10 @@
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+- **Clés étrangères :** `Product.category_id`, `Order.customer_id` et `OrderLine.product_id` sont `NOT NULL REFERENCES …`, et `PRAGMA foreign_keys = ON` est activé à la connexion. Un produit ne peut donc pas exister sans catégorie, ni une ligne sans commande ou sans produit.
+- **Prix :** `pu NUMERIC NOT NULL CHECK (pu >= 0)`. Un prix négatif est refusé par la base, en plus de la validation PHP. Le prix est copié dans `OrderLine.pu` au moment de la commande (dénormalisation), pour qu'un changement de prix ne modifie pas les anciennes commandes.
+- **Quantité :** `qty INTEGER NOT NULL CHECK (qty > 0)`. Un index unique `(order_id, product_id)` empêche d'avoir deux fois le même produit dans une commande.
+
 
 ---
 
@@ -79,7 +82,7 @@
 | Annulation d'une commande par le gestionnaire | [x] | 08/12/2026 | 3903 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
-
+- Le total d'une commande est calculé à partir de pu * qte dans les lignes de commande. Le prix unitaire est copié pour éviter de fausser le total des anciennes commandes en cas de changement de prix du produit
 …
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
@@ -109,11 +112,18 @@ Chaque facture enregistre le compte qui l'a créée (`Order.user_id`). Tests fai
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+1. Le formulaire de filtres est envoyé en GET : les valeurs sont dans l'adresse (`/clients?nom=rakoto&tri=nom&ordre=asc`).
+2. Le contrôleur les lit avec `request()->query` et les range dans un tableau `$filtres`. Il vérifie le tri avec une liste blanche, et la limite et les dates aussi.
+3. Le modèle les place dans une requête préparée (`nom LIKE :nom`, `bindValue`). Seuls les noms de colonnes autorisés sont insérés directement dans `ORDER BY`.
+
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
 
----
+- liste des clients, page 1 : 31 ms ;
+- liste des clients filtrée par nom et triée : 53 ms ;
+- dernière page des clients : 21 ms ;
+- liste des commandes triée par date : 144 ms ;
+- commandes filtrées par client et par dates : 101 ms
 
 ## Étape 4 : Formulaires complets
 
@@ -139,7 +149,7 @@ Chaque facture enregistre le compte qui l'a créée (`Order.user_id`). Tests fai
 
 **Règle choisie pour les données liées et justification :**
 
-…
+On a choisi le **blocage** : un client qui a des factures ne peut pas être supprimé, et le message « Ce client a N factures, il ne peut pas être supprimé » s'affiche. Les clés étrangères n'ont pas de `ON DELETE CASCADE` : une suppression en cascade effacerait des factures, qui sont des documents à conserver. La suppression normale est logique (`deleted_at`), donc les anciennes commandes gardent leurs données. Elles affichent « (client supprimé) » si besoin.
 
 ---
 
@@ -187,7 +197,9 @@ Chaque facture enregistre le compte qui l'a créée (`Order.user_id`). Tests fai
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
 
----
+- **Listes des clients, des produits et des commandes :** les filtres, le tri et la page sont dans l'adresse (GET), donc ils sont conservés après un retour ou un rafraîchissement.
+- **Formulaires de création et de modification** (client, produit, commande) : après l'envoi, le serveur redirige vers la fiche (Post/Redirect/Get). Rafraîchir n'envoie donc pas le formulaire une deuxième fois, et le message flash ne s'affiche qu'une fois.
+- **Fiches de détail :** on y revient avec le bouton retour sans message « renvoyer le formulaire ? ».
 
 ## Étape 9 : Design finalisé
 
