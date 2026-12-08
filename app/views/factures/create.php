@@ -24,7 +24,7 @@ $lignes = $anciens['lignes'];
             <p class="erreur-champ"><?= htmlspecialchars($erreurs['lignes']) ?> <i class="bi bi-info-circle-fill" aria-hidden="true"></i></p>
         <?php } ?>
 
-        <table class="lignes-commande">
+        <table class="lignes-commande" data-lignes-commande>
             <tr>
                 <th>Produit</th>
                 <th>Quantité</th>
@@ -36,7 +36,7 @@ $lignes = $anciens['lignes'];
                         <select name="lignes[<?= $i ?>][product_id]" aria-label="Produit, ligne <?= $i + 1 ?>" <?= $erreur ? 'aria-invalid="true"' : '' ?>>
                             <option value="">Choisir un produit</option>
                             <?php foreach ($produits as $p) { ?>
-                                <option value="<?= (int) $p['id'] ?>" <?= (string) $p['id'] === $ligne['product_id'] ? 'selected' : '' ?>><?= htmlspecialchars($p['libelle']) ?> · <?= $ar($p['pu']) ?></option>
+                                <option value="<?= (int) $p['id'] ?>" data-pu="<?= (float) $p['pu'] ?>" <?= (string) $p['id'] === $ligne['product_id'] ? 'selected' : '' ?>><?= htmlspecialchars($p['libelle']) ?> · <?= $ar($p['pu']) ?></option>
                             <?php } ?>
                         </select>
                         <?php if ($erreur) { ?>
@@ -49,6 +49,9 @@ $lignes = $anciens['lignes'];
                 </tr>
             <?php } ?>
         </table>
+
+        <!-- montant calculé dans le navigateur (public/js/app.js), à titre indicatif : caché si le JavaScript est désactivé -->
+        <p class="total-commande" hidden>Montant de la commande : <strong data-total-commande aria-live="polite">0 Ar</strong></p>
 
         <p class="actions">
             <!-- « Enregistrer » en premier : c'est le bouton déclenché par la touche Entrée -->
