@@ -63,7 +63,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/produits/@id:[0-9]+', [ProductController::class, 'detail']);
 		$router->get('/factures/@id:[0-9]+', [OrderController::class, 'detail']);
 
-		// Gestionnaire, Administrateur : création, modification, annulation d'une facture
+		// Gestionnaire, Administrateur 
 		$router->group('', function (Router $router) {
 			$router->get('/clients/create', [CustomerController::class, 'showCreate']);
 			$router->post('/clients/create', [CustomerController::class, 'create']);
@@ -74,7 +74,13 @@ $router->group('', function (Router $router) use ($app) {
 			$router->post('/factures/@id:[0-9]+/annuler', [OrderController::class, 'annuler']);
 		}, [new RoleMiddleware($app, RoleMiddleware::GESTION)]);
 
-		// Administrateur : suppressions
+		// Gestionnaire 
+		$router->group('', function (Router $router) {
+			$router->get('/product/create', [ProductController::class, 'showCreate']);
+			$router->post('/product/create', [ProductController::class, 'create']);
+		}, [new RoleMiddleware($app, RoleMiddleware::GESTIONNAIRE)]);
+
+		// Administrateur : suppressions 
 		$router->group('', function (Router $router) {
 			$router->post('/clients/@id:[0-9]+/delete', [CustomerController::class, 'delete']);
 		}, [new RoleMiddleware($app, RoleMiddleware::ADMIN)]);
@@ -82,9 +88,6 @@ $router->group('', function (Router $router) use ($app) {
 		// Administrateur : comptes et rôles, corbeille, suppression définitive
 		$router->group('/admin', function (Router $router) {
 		}, [new RoleMiddleware($app, RoleMiddleware::ADMIN)]);
-
-		$router->get('/product/create', [ProductController::class, 'showCreate']);
-		$router->post('/product/create', [ProductController::class, 'create']);
 
 	}, [AuthMiddleware::class]);
 
