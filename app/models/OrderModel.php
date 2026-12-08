@@ -12,9 +12,13 @@ class OrderModel
 
     public const TRIS = ['id' => 'o.id', 'date' => 'o."date"', 'client' => 'c.nom', 'total' => 'o.prix_total'];
 
+    // $filtres['user_id'] non nul : seulement les factures créées par ce compte
     private function whereFiltres($filtres)
     {
         $where = 'o.deleted_at IS NULL AND c.nom LIKE :client';
+        if (($filtres['user_id'] ?? null) !== null) {
+            $where .= ' AND o.user_id = :user_id';
+        }
         if ($filtres['du'] !== '') {
             $where .= ' AND date(o."date") >= :du';
         }
@@ -27,6 +31,9 @@ class OrderModel
     private function lierFiltres($stmt, $filtres)
     {
         $stmt->bindValue(':client', '%' . $filtres['client'] . '%');
+        if (($filtres['user_id'] ?? null) !== null) {
+            $stmt->bindValue(':user_id', (int) $filtres['user_id'], \PDO::PARAM_INT);
+        }
         if ($filtres['du'] !== '') {
             $stmt->bindValue(':du', $filtres['du']);
         }
@@ -62,10 +69,11 @@ class OrderModel
 
     public function find($id)
     {
-        $stmt = $this->db->prepare('SELECT o.id, o."date", o.prix_total, o.customer_id,
-                c.nom AS client_nom, c.deleted_at AS client_supprime
+        $stmt = $this->db->prepare('SELECT o.id, o."date", o.prix_total, o.customer_id, o.user_id,
+                c.nom AS client_nom, c.deleted_at AS client_supprime, u.nom AS cree_par
             FROM "Order" o
             JOIN "Customer" c ON c.id = o.customer_id
+            LEFT JOIN "User" u ON u.id = o.user_id
             WHERE o.id = ? AND o.deleted_at IS NULL');
         $stmt->execute([(int) $id]);
         $facture = $stmt->fetch(\PDO::FETCH_ASSOC);

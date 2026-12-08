@@ -26,7 +26,6 @@ class OrderController
     {
         $model = new OrderModel(Flight::db());
 
-        // Nombre par page limité à une liste blanche, page minimale 1
         $limit = (int) ($_GET['nb_par_page'] ?? 10);
         if (!in_array($limit, [5, 10, 20], true)) {
             $limit = 10;
@@ -34,12 +33,12 @@ class OrderController
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $offset = ($page - 1) * $limit;
 
-        // Une date n'est gardée que si elle est au format AAAA-MM-JJ (celui de <input type="date">)
         $date = fn($valeur) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $valeur ?? '') ? $valeur : '';
         $filtres = [
             'client' => $_GET['client'] ?? '',
             'du' => $date($_GET['du'] ?? ''),
-            'au' => $date($_GET['au'] ?? '')
+            'au' => $date($_GET['au'] ?? ''),
+            'user_id' => $this->proprietaireImpose()
         ];
 
         $tri = $_GET['tri'] ?? 'date';
@@ -50,6 +49,7 @@ class OrderController
 
         $commandes = $model->listFiltree($filtres, $tri, $ordre, $limit, $offset);
         $totalCommandes = $model->countFiltree($filtres);
+        unset($filtres['user_id']); 
 
         $this->app->render('factures/list', [
             'commandes' => $commandes,
@@ -169,6 +169,7 @@ class OrderController
             $this->app->notFound();
             return;
         }
+        $this->exigerAcces($facture);
 
         $lignes = $model->lignes($id);
         foreach ($lignes as &$ligne) {
@@ -200,6 +201,7 @@ class OrderController
                 $this->app->notFound();
                 return;
             }
+            $this->exigerAcces($facture);
             $model->annuler($id);
         } catch (PDOException $e) {
             Journal::erreur($e);
@@ -210,6 +212,20 @@ class OrderController
 
         Flash::succes('Facture n° ' . (int) $id . ' de ' . $facture['client_nom'] . ' annulée');
         $this->app->redirect($this->urlClient($facture) ?? '/clients');
+    }
+
+    private function proprietaireImpose()
+    {
+        $user = $this->app->get('user');
+        return in_array($user['role'], RoleMiddleware::GESTION, true) ? null : (int) $user['id'];
+    }
+
+    private function exigerAcces($facture)
+    {
+        $proprietaire = $this->proprietaireImpose();
+        if ($proprietaire !== null && (int) $facture['user_id'] !== $proprietaire) {
+            RoleMiddleware::refuser($this->app);
+        }
     }
 
     private function urlClient($facture)

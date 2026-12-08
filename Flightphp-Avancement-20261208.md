@@ -75,7 +75,7 @@
 | Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
 | Liste et détail d'une commande avec le client et les lignes | [x] | 08/12/2026 | les deux |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 08/12/2026 | ETU 2 |
 | Annulation d'une commande par le gestionnaire | [x] | 08/12/2026 | 3903 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
@@ -84,7 +84,16 @@
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Chaque facture enregistre le compte qui l'a créée (`Order.user_id`). Tests faits avec `curl`, connecté en secrétaire `accueil1` (qui a créé les factures impaires) :
+
+| Test | Résultat |
+|---|---|
+| Ouvrir `/factures` | Seules ses propres factures sont listées (1, 3, 5…), aucune de `accueil2` |
+| Ouvrir `/factures/1` (la sienne) | Affichée |
+| Changer l'identifiant dans l'adresse : `/factures/2` (créée par `accueil2`) | Page 403 « Vous n'avez pas accès à cette page » |
+| Ajouter `?user_id=5` à l'adresse de la liste pour voir celles d'un autre | Ignoré : le filtre vient de la session, pas de la requête |
+| Envoyer `POST /factures/2/annuler` | Page 403, la facture n'est pas annulée |
+| Mêmes pages en gestionnaire ou administrateur | Toutes les factures sont visibles ; le gestionnaire peut annuler |
 
 ---
 
@@ -122,11 +131,11 @@
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 

@@ -59,6 +59,8 @@ CREATE TABLE "Product" (
 CREATE TABLE "Order" (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     customer_id INTEGER NOT NULL REFERENCES "Customer" (id) ON UPDATE CASCADE,
+    -- Compte qui a créé la facture : un Utilisateur ne voit et ne modifie que les siennes
+    user_id INTEGER NOT NULL REFERENCES "User" (id) ON UPDATE CASCADE,
     "date" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     prix_total NUMERIC NOT NULL DEFAULT 0 CHECK (prix_total >= 0),
     deleted_at TEXT DEFAULT NULL
@@ -84,5 +86,6 @@ CREATE UNIQUE INDEX uq_orderline_produit ON "OrderLine"(order_id, product_id) WH
 CREATE INDEX idx_user_role         ON "User"(id_role);
 CREATE INDEX idx_product_category  ON "Product"(category_id);
 CREATE INDEX idx_order_customer    ON "Order"(customer_id);
+CREATE INDEX idx_order_user        ON "Order"(user_id);
 CREATE INDEX idx_orderline_order   ON "OrderLine"(order_id);
 CREATE INDEX idx_orderline_product ON "OrderLine"(product_id);

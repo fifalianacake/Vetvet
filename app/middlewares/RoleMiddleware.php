@@ -29,14 +29,19 @@ class RoleMiddleware
 		$user = $this->app->get('user');
 
 		if (!is_array($user) || !in_array($user['role'], $this->roles, true)) {
-			$view = $this->app->view();
-			$contenu = $view->fetch('errors/403');
-			$page = $view->fetch('layout', [
-				'titre'   => 'Accès refusé',
-				'user'    => is_array($user) ? $user : null,
-				'contenu' => $contenu,
-			]);
-			$this->app->halt(403, $page);
+			self::refuser($this->app);
 		}
+	}
+
+	public static function refuser(Engine $app): void
+	{
+		$user = $app->get('user');
+		$view = $app->view();
+		$page = $view->fetch('layout', [
+			'titre'   => 'Accès refusé',
+			'user'    => is_array($user) ? $user : null,
+			'contenu' => $view->fetch('errors/403'),
+		]);
+		$app->halt(403, $page);
 	}
 }
