@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
+| 1 | Produits et catégories | Terminé | 08/12/2026 |
 | 2 | Commandes et lignes de commande | À faire | … |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
@@ -72,7 +72,7 @@
 | Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 07/12/2026 | les deux |
 | Création d'une commande avec plusieurs lignes | [x] | 08/12/2026 | 3910 |
 | Prix unitaire copié dans la ligne (`unit_price`) | [x] | 08/12/2026 | 3910 |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 08/12/2026 | 3910 |
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
 | Liste et détail d'une commande avec le client et les lignes | [x] | 08/12/2026 | les deux |
 | Un utilisateur ne modifie que ses propres commandes | [x] | 08/12/2026 | ETU 2 |
@@ -101,11 +101,11 @@ Chaque facture enregistre le compte qui l'a créée (`Order.user_id`). Tests fai
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 08/12/2026 | 3910 |
 | Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Filtres (statut, date, catégorie) | [x] | 08/12/2026 | 3910 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 08/12/2026 | 3910 |
+| Message clair quand aucun résultat ne correspond | [x] | 08/12/2026 | 3910 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
@@ -117,10 +117,10 @@ Chaque facture enregistre le compte qui l'a créée (`Order.user_id`). Tests fai
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
+- [x] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
@@ -177,13 +177,13 @@ Chaque facture enregistre le compte qui l'a créée (`Order.user_id`). Tests fai
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action
 - [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Aucune trace technique affichée à l'utilisateur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
 
