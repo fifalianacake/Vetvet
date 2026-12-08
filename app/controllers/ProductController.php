@@ -74,7 +74,8 @@ class ProductController
         $this->app->render('produits/detail', [
             'produit' => $produit,
             'photo' => $photo,
-            'peutModifier' => in_array($this->app->get('user')['role'], RoleMiddleware::GESTION, true)
+            'peutModifier' => in_array($this->app->get('user')['role'], RoleMiddleware::GESTION, true),
+            'peutSupprimer' => in_array($this->app->get('user')['role'], RoleMiddleware::ADMIN, true)
         ], 'contenu');
         $this->app->render('layout', [
             'titre' => $produit['libelle'],
@@ -185,6 +186,35 @@ class ProductController
 
         $model->modifier($id, $donnees);
         $this->app->redirect('/produits/' . (int) $id);
+    }
+    public function delete($id)
+    {
+        $model = new ProductModel(Flight::db());
+        try {
+            $produit = $model->find($id);
+            if ($produit === null) {
+                $this->app->notFound();
+                return;
+            }
+
+            $nbFactures = (int) $produit['nb_factures'];
+            if ($nbFactures > 0) {
+                Flash::erreur('Cet acte figure dans ' . $nbFactures . ' facture' . ($nbFactures > 1 ? 's' : '')
+                    . ', il ne peut pas être supprimé.');
+                $this->app->redirect('/produits/' . (int) $id);
+                return;
+            }
+
+            $model->supprimer($id);
+        } catch (PDOException $e) {
+            Journal::erreur($e);
+            Flash::erreur('Le produit n’a pas pu être supprimé. Réessayez dans un instant.');
+            $this->app->redirect('/produits/' . (int) $id);
+            return;
+        }
+
+        Flash::succes('Produit ' . $produit['libelle'] . ' supprimé');
+        $this->app->redirect('/produits');
     }
 
     // Fil d'Ariane des pages de modification : Produits > Libellé > Modifier

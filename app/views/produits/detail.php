@@ -3,6 +3,7 @@
  * @var array<string,mixed> $produit libelle, pu, categorie, nb_factures
  * @var string|null $photo adresse de la photo, null s'il n'y en a pas
  * @var bool $peutModifier Gestionnaire ou Administrateur
+ * @var bool $peutSupprimer Administrateur seulement
  */
 
 $ar = fn($montant) => number_format((float) $montant, 0, ',', ' ') . ' Ar';
@@ -38,4 +39,10 @@ $nb = (int) $produit['nb_factures'];
 		<?php } ?>
 		<a class="bouton bouton-discret" href="/produits"><i class="bi bi-arrow-left"></i> Retour à la liste</a>
 	</p>
+	<?php if ($peutSupprimer) { ?>
+		<form method="post" action="/produits/<?= (int) $produit['id'] ?>/delete" class="actions"
+			data-confirmer="<?= htmlspecialchars('Supprimer le produit ' . $produit['libelle'] . ' ?') ?>">
+			<button type="submit" class="bouton bouton-discret"><i class="bi bi-trash"></i> Supprimer</button>
+		</form>
+	<?php } ?>
 </section>

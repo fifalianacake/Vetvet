@@ -132,4 +132,11 @@ class ProductModel
         $stmt->bindValue(':id', (int) $id);
         $stmt->execute();
     }
+
+    public function supprimer($id)
+    {
+        $stmt = $this->db->prepare("UPDATE Product SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL");
+        $stmt->execute([(int) $id]);
+        return $stmt->rowCount() > 0;
+    }
 }
