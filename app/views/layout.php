@@ -24,6 +24,8 @@ $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?= htmlspecialchars($titre) ?> · VetVet</title>
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/400.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/600.css">
 	<link rel="stylesheet" href="/css/app.css">
 	<script nonce="<?= htmlspecialchars((string) Flight::get('csp_nonce')) ?>" src="/js/app.js" defer></script>
 </head>
@@ -50,7 +52,8 @@ $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"
 		</nav>
 	<?php } ?>
 
-	<main>
+	<?php // Visiteur (connexion, inscription) : carte étroite centrée dans la page ?>
+	<main<?= empty($user) ? ' class="centre"' : '' ?>>
 		<?php if ($filAriane !== []) { ?>
 			<nav class="fil-ariane" aria-label="Fil d'Ariane">
 				<a href="/"><i class="bi bi-house"></i></a>
