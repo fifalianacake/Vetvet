@@ -2,8 +2,10 @@
 /**
  * @var array<string,mixed> $facture id, date, prix_total, customer_id, client_nom, client_supprime
  * @var array<int,array<string,mixed>> $lignes qty, pu, total_ligne, libelle, categorie, photo_url…
- * @var bool $peutAnnuler gestionnaire et administrateur
+ * @var string[] $statutsSuivants statuts vers lesquels ce compte peut faire passer la commande (vide sinon)
  */
+
+use app\models\OrderModel;
 
 $ar = fn($montant) => number_format((float) $montant, 0, ',', ' ') . ' Ar';
 $id = (int) $facture['id'];
@@ -13,6 +15,8 @@ $clientId = (int) $facture['customer_id'];
 	<h1>Facture n° <?= $id ?></h1>
 
 	<dl>
+		<dt>Statut</dt>
+		<dd><strong><?= htmlspecialchars(OrderModel::STATUTS[$facture['statut']]) ?></strong></dd>
 		<dt>Date</dt>
 		<dd><?= date('d/m/Y à H:i', strtotime($facture['date'])) ?></dd>
 		<dt>Client</dt>
@@ -77,10 +81,15 @@ $clientId = (int) $facture['customer_id'];
 			<a class="bouton bouton-discret" href="/clients"><i class="bi bi-arrow-left"></i> Retour aux clients</a>
 		<?php } ?>
 	</p>
-	<?php if ($peutAnnuler) { ?>
-		<form method="post" action="/factures/<?= $id ?>/annuler" class="actions"
-			data-confirmer="<?= htmlspecialchars('Annuler la facture n° ' . $id . ' de ' . $facture['client_nom'] . ' (' . $ar($facture['prix_total']) . ') ?') ?>">
-			<button type="submit" class="bouton bouton-discret"><i class="bi bi-x-circle"></i> Annuler la facture</button>
+	<?php foreach ($statutsSuivants as $suivant) { ?>
+		<?php $annulation = $suivant === 'cancelled'; ?>
+		<form method="post" action="/factures/<?= $id ?>/statut" class="actions"
+			<?php if ($annulation) { ?>data-confirmer="<?= htmlspecialchars('Annuler la facture n° ' . $id . ' de ' . $facture['client_nom'] . ' (' . $ar($facture['prix_total']) . ') ?') ?>"<?php } ?>>
+			<input type="hidden" name="statut" value="<?= htmlspecialchars($suivant) ?>">
+			<button type="submit" class="bouton<?= $annulation ? ' bouton-discret' : '' ?>">
+				<i class="bi <?= $annulation ? 'bi-x-circle' : 'bi-check2-circle' ?>"></i>
+				<?= $annulation ? 'Annuler la facture' : 'Passer à « ' . htmlspecialchars(OrderModel::STATUTS[$suivant]) . ' »' ?>
+			</button>
 		</form>
 	<?php } ?>
 </section>

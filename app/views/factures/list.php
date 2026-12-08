@@ -52,6 +52,7 @@ $lienTri = function ($colonne, $label) use ($tri, $ordre, $filtres, $nbParPage) 
             <th><?= $lienTri('id', 'N°') ?></th>
             <th><?= $lienTri('date', 'Date') ?></th>
             <th><?= $lienTri('client', 'Client') ?></th>
+            <th>Statut</th>
             <th><?= $lienTri('total', 'Total') ?></th>
         </tr>
 
@@ -66,6 +67,7 @@ $lienTri = function ($colonne, $label) use ($tri, $ordre, $filtres, $nbParPage) 
                         <?= htmlspecialchars($c['client_nom']) ?> (client supprimé)
                     <?php } ?>
                 </td>
+                <td><?= htmlspecialchars(\app\models\OrderModel::STATUTS[$c['statut']]) ?></td>
                 <td><?= $ar($c['prix_total']) ?></td>
             </tr>
         <?php } ?>

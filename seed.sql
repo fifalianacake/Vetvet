@@ -127,6 +127,12 @@ INSERT INTO "Order" (id, customer_id, user_id, "date", deleted_at) VALUES
     -- facture supprimée (corbeille)
     (24, 2, 5, '2026-11-08 12:00:00', '2026-11-08 12:20:00');
 
+-- Statuts : les anciennes factures sont livrées, les récentes validées ou encore en brouillon
+UPDATE "Order" SET statut = 'delivered' WHERE id <= 18;
+UPDATE "Order" SET statut = 'validated' WHERE id BETWEEN 19 AND 21;
+UPDATE "Order" SET statut = 'cancelled' WHERE id = 14;
+
+
 -- ---------------------------------------------------------------------------
 -- Lignes de facture (pu = prix figé au moment de la facture)
 -- ---------------------------------------------------------------------------
