@@ -76,7 +76,7 @@
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
 | Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
 | Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Annulation d'une commande par le gestionnaire | [x] | 08/12/2026 | ETU 2 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 

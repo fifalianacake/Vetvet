@@ -8,6 +8,18 @@ class ProductModel
 
     private $db;
 
+    public static function urlPhoto($photo)
+    {
+        if (empty($photo)) {
+            return null;
+        }
+        $fichier = basename($photo);
+        if (!is_file(__DIR__ . '/../../public' . self::DOSSIER_PHOTOS . $fichier)) {
+            return null;
+        }
+        return self::DOSSIER_PHOTOS . rawurlencode($fichier);
+    }
+
     public function __construct($db)
     {
         $this->db = $db;

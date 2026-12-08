@@ -54,7 +54,7 @@ $id = (int) $client['id'];
 			<tbody>
 				<?php foreach ($factures as $facture) { ?>
 					<tr>
-						<td><?= (int) $facture['id'] ?></td>
+						<td><a href="/factures/<?= (int) $facture['id'] ?>">Facture n° <?= (int) $facture['id'] ?></a></td>
 						<td><?= $date($facture['date']) ?></td>
 						<td><?= $ar($facture['prix_total']) ?></td>
 					</tr>
