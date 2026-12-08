@@ -60,12 +60,15 @@ class CustomerModel
         $client = $stmt->fetch(\PDO::FETCH_ASSOC);
         return $client === false ? null : $client;
     }
-    public function factures($id)
+    public function factures($id, $userId = null)
     {
         $stmt = $this->db->prepare('SELECT id, "date", prix_total FROM "Order"
-            WHERE customer_id = ? AND deleted_at IS NULL
+            WHERE customer_id = :client AND deleted_at IS NULL
+            AND (:user IS NULL OR user_id = :user)
             ORDER BY "date" DESC, id DESC');
-        $stmt->execute([(int) $id]);
+        $stmt->bindValue(':client', (int) $id, \PDO::PARAM_INT);
+        $stmt->bindValue(':user', $userId, $userId === null ? \PDO::PARAM_NULL : \PDO::PARAM_INT);
+        $stmt->execute();
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
     public function supprimer($id)

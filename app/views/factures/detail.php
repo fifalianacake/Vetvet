@@ -23,6 +23,8 @@ $clientId = (int) $facture['customer_id'];
 				<?= htmlspecialchars($facture['client_nom']) ?> (client supprimé)
 			<?php } ?>
 		</dd>
+		<dt>Créée par</dt>
+		<dd><?= htmlspecialchars($facture['cree_par'] ?? 'Non renseigné') ?></dd>
 	</dl>
 
 	<?php if ($lignes === []) { ?>

@@ -71,8 +71,9 @@ class CustomerController
             return;
         }
 
-        $factures = $model->factures($id);
         $user = $this->app->get('user');
+        $seulementDe = in_array($user['role'], RoleMiddleware::GESTION, true) ? null : (int) $user['id'];
+        $factures = $model->factures($id, $seulementDe);
 
         $this->page('clients/detail', $client['nom'], [['Clients', '/clients'], [$client['nom'], null]], [
             'client' => $client,
@@ -200,7 +201,6 @@ class CustomerController
         $this->app->redirect('/clients');
     }
 
-    // Affiche une vue dans le layout (menu + fil d'Ariane)
     private function page($vue, $titre, $filAriane, $data)
     {
         $this->app->render($vue, $data, 'contenu');
@@ -211,7 +211,6 @@ class CustomerController
         ]);
     }
 
-    // Fil d'Ariane des pages de modification : Clients > Nom du client > Modifier
     private function filModification($id, $nom)
     {
         return [['Clients', '/clients'], [$nom, '/clients/' . (int) $id], ['Modifier', null]];
