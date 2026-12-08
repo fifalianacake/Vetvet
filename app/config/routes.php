@@ -60,6 +60,7 @@ $router->group('', function (Router $router) use ($app) {
 
 		$router->get('/clients', [CustomerController::class, 'list']);
 		$router->get('/clients/@id:[0-9]+', [CustomerController::class, 'detail']);
+		$router->get('/produits', [ProductController::class, 'list']);
 		$router->get('/produits/@id:[0-9]+', [ProductController::class, 'detail']);
 
 		// Gestionnaire, Administrateur : création et modification
