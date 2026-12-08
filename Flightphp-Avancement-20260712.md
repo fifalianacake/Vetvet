@@ -244,7 +244,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 7/12/26 | 8h | Conception,Application,tests | Design,Avancement | … |
+|  |  |  |  | … |
 
 ---
 
@@ -252,8 +253,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 | Navigation,listes,formulaires |
+| Membre 2 | Authentification,autorisation,details,suppresion,retour clients |
 
 ---
 
