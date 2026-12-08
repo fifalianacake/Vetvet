@@ -84,6 +84,7 @@ $router->group('', function (Router $router) use ($app) {
 		// Administrateur : suppressions 
 		$router->group('', function (Router $router) {
 			$router->post('/clients/@id:[0-9]+/delete', [CustomerController::class, 'delete']);
+			$router->post('/produits/@id:[0-9]+/delete', [ProductController::class, 'delete']);
 		}, [new RoleMiddleware($app, RoleMiddleware::ADMIN)]);
 
 		// Administrateur : comptes et rôles, corbeille, suppression définitive
