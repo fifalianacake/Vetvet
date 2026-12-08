@@ -217,20 +217,20 @@ On a choisi le **blocage** : un client qui a des factures ne peut pas être supp
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [x] Dépôt Git propre, avec un historique de commits lisible
 - [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Maquettes et charte ajoutées au dépôt
-- [ ] Note de recherche complète, sources incluses
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Maquettes et charte ajoutées au dépôt
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] Créer une commande de deux lignes pour ce client
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
 - [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
@@ -244,7 +244,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2 | Claude | Migration de la base : ajouter `Order.user_id` (créateur de la commande), `Order.statut` et `Customer.user_id` à la base déjà remplie, sans la reconstruire | Migration jouée d'abord sur une copie de `base.db`, puis `PRAGMA foreign_key_check` et comptage des lignes par compte et par statut ; base neuve reconstruite avec `schema.sql` + `seed.sql` pour comparer ; pages rechargées avec chaque rôle | `seed.sql` corrigé (virgule manquante dans les lignes de commandes) ; `creer()` complété pour enregistrer le compte connecté, sinon la création échouait sur la colonne obligatoire |
+| 9 | Claude | Migration du design : remplacer la feuille de style de départ par le Bold Design System (`public/css/app.css`, `layout.php`, vues clients et inscription) | … | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -262,7 +263,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 8/12/26 | 2h30 | Developement,Avancement,Base de donnes | yableau de bord,profil utilisateurs,design finalisés | … |
 
 ---
 
@@ -270,8 +271,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 3910) | Liste des produits avec leur catégorie, création et modification d'un produit ; création d'une commande à plusieurs lignes (prix unitaire copié, total recalculé) ; liste des commandes avec tri, filtres et pagination ; intégration du design |
+| Membre 2 (ETU 3903) | Détail d'un produit et d'une commande ; droits par rôle (création de produit réservée au gestionnaire, un utilisateur ne voit que ses propres commandes) ; statuts des commandes et changements de statut, annulation par le gestionnaire ; suppression logique d'un produit avec confirmation ; messages de succès et d'erreur, pages 403/404/500 |
 
 ---
 

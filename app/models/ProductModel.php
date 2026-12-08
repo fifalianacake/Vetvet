@@ -25,7 +25,6 @@ class ProductModel
         $this->db = $db;
     }
 
-    // Produit non supprimé, avec sa catégorie et le nombre de factures où il figure 
     public function find($id)
     {
         $stmt = $this->db->prepare('SELECT p.id, p.libelle, p.pu, p.photo, p.category_id, c.libelle AS categorie,
@@ -41,7 +40,6 @@ class ProductModel
         $produit = $stmt->fetch(\PDO::FETCH_ASSOC);
         return $produit === false ? null : $produit;
     }
-    // Vrai si la catégorie existe et n'est pas supprimée
     private function categorieExiste($id)
     {
         $stmt = $this->db->prepare('SELECT 1 FROM "Category" WHERE id = ? AND deleted_at IS NULL');
@@ -90,7 +88,6 @@ class ProductModel
         return (int) $stmt->fetchColumn();
     }
 
-    // Produits non supprimés, pour le choix des produits d'une commande
     public function listActifs()
     {
         return $this->db->query('SELECT id, libelle, pu FROM "Product" WHERE deleted_at IS NULL ORDER BY libelle')
