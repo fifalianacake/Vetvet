@@ -48,6 +48,47 @@ class ProductModel
         return $stmt->fetchColumn() !== false;
     }
 
+    public const TRIS = ['id' => 'p.id', 'libelle' => 'p.libelle', 'categorie' => 'c.libelle', 'pu' => 'p.pu'];
+
+    private function whereFiltres($filtres)
+    {
+        $where = 'p.deleted_at IS NULL AND p.libelle LIKE :libelle';
+        if ($filtres['category_id'] !== '') {
+            $where .= ' AND p.category_id = :category_id';
+        }
+        return $where;
+    }
+
+    private function lierFiltres($stmt, $filtres)
+    {
+        $stmt->bindValue(':libelle', '%' . $filtres['libelle'] . '%');
+        if ($filtres['category_id'] !== '') {
+            $stmt->bindValue(':category_id', (int) $filtres['category_id']);
+        }
+    }
+
+    public function listFiltree($filtres, $tri, $ordre, $limit, $offset)
+    {
+        $stmt = $this->db->prepare('SELECT p.id, p.libelle, p.pu, c.libelle AS categorie
+            FROM "Product" p
+            JOIN "Category" c ON c.id = p.category_id
+            WHERE ' . $this->whereFiltres($filtres) . '
+            ORDER BY ' . self::TRIS[$tri] . ' ' . $ordre . ' LIMIT :limit OFFSET :offset');
+        $this->lierFiltres($stmt, $filtres);
+        $stmt->bindValue(':limit', (int) $limit, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', (int) $offset, \PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    public function countFiltree($filtres)
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM "Product" p WHERE ' . $this->whereFiltres($filtres));
+        $this->lierFiltres($stmt, $filtres);
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
+    }
+
     public function valider($data)
     {
         $erreurs = [];
