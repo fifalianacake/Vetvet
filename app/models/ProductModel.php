@@ -89,6 +89,13 @@ class ProductModel
         return (int) $stmt->fetchColumn();
     }
 
+    // Produits non supprimés, pour le choix des produits d'une commande
+    public function listActifs()
+    {
+        return $this->db->query('SELECT id, libelle, pu FROM "Product" WHERE deleted_at IS NULL ORDER BY libelle')
+            ->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
     public function valider($data)
     {
         $erreurs = [];

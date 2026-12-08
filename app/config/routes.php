@@ -82,6 +82,12 @@ $router->group('', function (Router $router) use ($app) {
 			$router->post('/product/create', [ProductController::class, 'create']);
 		}, [new RoleMiddleware($app, RoleMiddleware::GESTIONNAIRE)]);
 
+		// Utilisateur, Administrateur : saisie des commandes
+		$router->group('', function (Router $router) {
+			$router->get('/factures/new', [OrderController::class, 'showCreate']);
+			$router->post('/factures/new', [OrderController::class, 'create']);
+		}, [new RoleMiddleware($app, RoleMiddleware::COMMANDES)]);
+
 		// Administrateur : suppressions 
 		$router->group('', function (Router $router) {
 			$router->post('/clients/@id:[0-9]+/delete', [CustomerController::class, 'delete']);

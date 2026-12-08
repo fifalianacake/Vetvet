@@ -11,7 +11,12 @@ $lienTri = function ($colonne, $label) use ($tri, $ordre, $filtres, $nbParPage) 
 };
 ?>
 <section class="carte">
-    <h1>Commandes</h1>
+    <div class="titre-page">
+        <h1>Commandes</h1>
+        <?php if ($peutCreer) { ?>
+            <a class="bouton" href="/factures/new"><i class="bi bi-plus-lg"></i> Nouvelle commande</a>
+        <?php } ?>
+    </div>
 
     <form action="/factures" method="GET" class="filtres">
         <input type="hidden" name="page" value="1">

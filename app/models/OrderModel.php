@@ -86,6 +86,95 @@ class OrderModel
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
+    public const MAX_LIGNES = 20;
+
+    // Validation de la saisie. $lignes : liste de ['product_id' => '…', 'qty' => '…'] ; les lignes vides sont ignorées.
+    // Retourne ['customer_id' => msg, 'lignes' => msg général, 'ligne' => [index => msg]] (vide si tout est bon).
+    public function valider($customerId, $lignes)
+    {
+        $erreurs = [];
+
+        if ($customerId === '') {
+            $erreurs['customer_id'] = 'Le client est obligatoire.';
+        } elseif (!ctype_digit($customerId) || !$this->existe('Customer', $customerId)) {
+            $erreurs['customer_id'] = "Ce client n'existe pas.";
+        }
+
+        $produitsVus = [];
+        $nbLignes = 0;
+        foreach ($lignes as $i => $ligne) {
+            if ($ligne['product_id'] === '' && $ligne['qty'] === '') {
+                continue; // ligne laissée vide
+            }
+            $nbLignes++;
+            if ($ligne['product_id'] === '' || !ctype_digit($ligne['product_id']) || !$this->existe('Product', $ligne['product_id'])) {
+                $erreurs['ligne'][$i] = 'Choisissez un produit.';
+            } elseif (isset($produitsVus[$ligne['product_id']])) {
+                // un même produit ne peut figurer qu'une fois (index uq_orderline_produit)
+                $erreurs['ligne'][$i] = 'Ce produit est déjà sur une autre ligne : modifiez plutôt sa quantité.';
+            } elseif (!ctype_digit($ligne['qty']) || (int) $ligne['qty'] < 1 || (int) $ligne['qty'] > 1000) {
+                $erreurs['ligne'][$i] = 'La quantité doit être un nombre entier entre 1 et 1000.';
+            }
+            $produitsVus[$ligne['product_id']] = true;
+        }
+
+        if ($nbLignes === 0) {
+            $erreurs['lignes'] = 'Ajoutez au moins un produit à la commande.';
+        }
+
+        return $erreurs;
+    }
+
+    // Vrai si la ligne existe dans la table et n'est pas supprimée ($table vient du code, jamais de l'utilisateur)
+    private function existe($table, $id)
+    {
+        $stmt = $this->db->prepare('SELECT 1 FROM "' . $table . '" WHERE id = ? AND deleted_at IS NULL');
+        $stmt->execute([(int) $id]);
+        return $stmt->fetchColumn() !== false;
+    }
+
+    // Enregistre la commande et ses lignes en une seule transaction ; retourne l'id de la commande.
+    // Dénormalisation : le prix de chaque ligne est COPIÉ depuis le pu actuel du produit, en SQL,
+    // pour que la facture garde son montant même si le prix du produit change plus tard.
+    public function creer($customerId, $lignes)
+    {
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare('INSERT INTO "Order" (customer_id, "date") VALUES (?, ?)');
+            $stmt->execute([(int) $customerId, date('Y-m-d H:i:s')]);
+            $orderId = (int) $this->db->lastInsertId();
+
+            $insertLigne = $this->db->prepare('INSERT INTO "OrderLine" (order_id, product_id, qty, pu)
+                SELECT :order_id, p.id, :qty, p.pu FROM "Product" p WHERE p.id = :product_id AND p.deleted_at IS NULL');
+            foreach ($lignes as $ligne) {
+                if ($ligne['product_id'] === '' && $ligne['qty'] === '') {
+                    continue;
+                }
+                $insertLigne->execute([
+                    ':order_id' => $orderId,
+                    ':qty' => (int) $ligne['qty'],
+                    ':product_id' => (int) $ligne['product_id']
+                ]);
+                if ($insertLigne->rowCount() !== 1) {
+                    // produit supprimé entre la validation et l'enregistrement
+                    throw new \RuntimeException('Produit introuvable : ' . (int) $ligne['product_id']);
+                }
+            }
+
+            // Total de la commande = somme des lignes, calculé avec les prix copiés
+            $stmt = $this->db->prepare('UPDATE "Order" SET prix_total = (
+                    SELECT COALESCE(SUM(qty * pu), 0) FROM "OrderLine" WHERE order_id = ? AND deleted_at IS NULL
+                ) WHERE id = ?');
+            $stmt->execute([$orderId, $orderId]);
+
+            $this->db->commit();
+            return $orderId;
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
     public function annuler($id)
     {
         $maintenant = date('Y-m-d H:i:s');

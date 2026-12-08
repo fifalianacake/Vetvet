@@ -226,4 +226,12 @@ SET prix_total = COALESCE((
       AND ("Order".deleted_at IS NOT NULL OR l.deleted_at IS NULL)
 ), 0);
 
+-- ---------------------------------------------------------------------------
+-- Compte client de démonstration : voahirana.rasoanaivo@gmail.com -> user123,
+-- relié à la fiche client n° 1 pour pouvoir passer des commandes
+-- ---------------------------------------------------------------------------
+INSERT INTO "User" (id, nom, email, mot_de_passe, id_role, deleted_at) VALUES
+    (7, 'Rasoanaivo Voahirana', 'voahirana.rasoanaivo@gmail.com', '$2y$12$i16enA20C1UoKfGyDzaKsOqlijy2d6LtMFOPTpYuk0bWrOHzi53Le', 1, NULL);
+UPDATE "Customer" SET user_id = 7 WHERE id = 1;
+
 COMMIT;

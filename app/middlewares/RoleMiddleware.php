@@ -11,6 +11,7 @@ class RoleMiddleware
 	public const GESTION = ['Gestionnaire', 'Administrateur'];
 	public const ADMIN = ['Administrateur'];
 	public const GESTIONNAIRE = ['Gestionnaire'];
+	public const COMMANDES = ['Utilisateur', 'Administrateur'];
 
 	protected Engine $app;
 

@@ -27,7 +27,6 @@ $id = (int) $client['id'];
 		<?php if ($peutModifier) { ?>
 			<a class="bouton" href="/clients/<?= $id ?>/edit"><i class="bi bi-pencil"></i> Modifier</a>
 		<?php } ?>
-		<a class="bouton" href="/factures/new?customer_id=<?= $id ?>">Nouvelle facture</a>
 	</p>
 	<?php if ($peutSupprimer) { ?>
 		<form method="post" action="/clients/<?= $id ?>/delete" data-confirmer="<?= htmlspecialchars('Supprimer le client ' . $client['nom'] . ' ?') ?>">
@@ -37,7 +36,7 @@ $id = (int) $client['id'];
 
 	<h2>Factures</h2>
 	<?php if ($factures === []) { ?>
-		<p>Aucune facture pour ce client. <a href="/factures/new?customer_id=<?= $id ?>">Créer une facture</a></p>
+		<p>Aucune facture pour ce client.</p>
 	<?php } else { ?>
 		<p>
 			Total dépensé : <strong><?= $ar($totalDepense) ?></strong> ·

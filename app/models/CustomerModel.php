@@ -120,6 +120,33 @@ class CustomerModel
         $stmt->bindValue(':id', (int) $id);
         $stmt->execute();
     }
+    public function findByUser($userId)
+    {
+        $stmt = $this->db->prepare('SELECT * FROM "Customer" WHERE user_id = ? AND deleted_at IS NULL');
+        $stmt->execute([(int) $userId]);
+        $client = $stmt->fetch(\PDO::FETCH_ASSOC);
+        return $client === false ? null : $client;
+    }
+
+    public function relierOuCreerPourCompte($userId, $nom, $email)
+    {
+        $stmt = $this->db->prepare('SELECT id, user_id FROM "Customer" WHERE lower(email) = ? AND deleted_at IS NULL');
+        $stmt->execute([$email]);
+        $existante = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+        if ($existante !== false) {
+            if ($existante['user_id'] !== null) {
+                return false;
+            }
+            $stmt = $this->db->prepare('UPDATE "Customer" SET user_id = ? WHERE id = ?');
+            $stmt->execute([(int) $userId, (int) $existante['id']]);
+            return true;
+        }
+
+        $stmt = $this->db->prepare('INSERT INTO "Customer" (nom, email, user_id) VALUES (?, ?, ?)');
+        $stmt->execute([$nom, $email, (int) $userId]);
+        return true;
+    }
     public function findAll()
     {
         $sql = "SELECT * FROM Customer";

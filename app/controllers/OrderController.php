@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\middlewares\RoleMiddleware;
+use app\models\CustomerModel;
 use app\models\OrderModel;
 use app\models\ProductModel;
 use app\utils\Flash;
@@ -58,12 +59,105 @@ class OrderController
             'nbParPage' => $limit,
             'filtres' => $filtres,
             'tri' => $tri,
-            'ordre' => $ordre
+            'ordre' => $ordre,
+            'peutCreer' => in_array($this->app->get('user')['role'], RoleMiddleware::COMMANDES, true)
         ], 'contenu');
         $this->app->render('layout', [
             'titre' => 'Commandes',
             'user' => $this->app->get('user'),
             'filAriane' => [['Commandes', null]]
+        ]);
+    }
+
+    // Le client qui commande est celui relié au compte connecté (Customer.user_id), jamais une valeur du formulaire
+    private function clientConnecte()
+    {
+        $client = (new CustomerModel(Flight::db()))->findByUser($this->app->get('user')['id']);
+        if ($client === null) {
+            Flash::erreur('Votre compte n’est relié à aucune fiche client : vous ne pouvez pas passer de commande.');
+            $this->app->redirect('/factures');
+        }
+        return $client;
+    }
+
+    public function showCreate()
+    {
+        $client = $this->clientConnecte();
+        if ($client === null) {
+            return;
+        }
+        $this->formulaire($client, ['lignes' => $this->lignesVides(3)], []);
+    }
+
+    public function create()
+    {
+        $client = $this->clientConnecte();
+        if ($client === null) {
+            return;
+        }
+        $customerId = (string) $client['id'];
+        $data = $this->app->request()->data;
+
+        // Lignes envoyées : lignes[i][product_id], lignes[i][qty]
+        $lignes = [];
+        foreach ((array) $data->lignes as $ligne) {
+            if (count($lignes) >= OrderModel::MAX_LIGNES) {
+                break;
+            }
+            $lignes[] = [
+                'product_id' => trim((string) ($ligne['product_id'] ?? '')),
+                'qty' => trim((string) ($ligne['qty'] ?? ''))
+            ];
+        }
+
+        // Bouton « Ajouter une ligne » : on réaffiche le formulaire avec une ligne vide de plus, sans enregistrer
+        if ((string) $data->action === 'ajouter_ligne') {
+            if (count($lignes) < OrderModel::MAX_LIGNES) {
+                $lignes = array_merge($lignes, $this->lignesVides(1));
+            }
+            $this->formulaire($client, ['lignes' => $lignes], []);
+            return;
+        }
+
+        $model = new OrderModel(Flight::db());
+        $erreurs = $model->valider($customerId, $lignes);
+        if (count($erreurs) > 0) {
+            $this->app->response()->status(422);
+            $this->formulaire($client, ['lignes' => $lignes], $erreurs);
+            return;
+        }
+
+        try {
+            $id = $model->creer($customerId, $lignes);
+        } catch (\Throwable $e) {
+            Journal::erreur($e);
+            Flash::erreur('La commande n’a pas pu être enregistrée. Vérifiez les produits et réessayez.');
+            $this->formulaire($client, ['lignes' => $lignes], []);
+            return;
+        }
+
+        Flash::succes('Commande n° ' . $id . ' enregistrée.');
+        $this->app->redirect('/factures/' . $id);
+    }
+
+    private function lignesVides($nombre)
+    {
+        return array_fill(0, $nombre, ['product_id' => '', 'qty' => '']);
+    }
+
+    private function formulaire($client, $anciens, $erreurs)
+    {
+        $this->app->render('factures/create', [
+            'client' => $client,
+            'produits' => (new ProductModel(Flight::db()))->listActifs(),
+            'anciens' => $anciens,
+            'erreurs' => $erreurs,
+            'maxLignes' => OrderModel::MAX_LIGNES
+        ], 'contenu');
+        $this->app->render('layout', [
+            'titre' => 'Nouvelle commande',
+            'user' => $this->app->get('user'),
+            'filAriane' => [['Commandes', '/factures'], ['Nouvelle commande', null]]
         ]);
     }
 

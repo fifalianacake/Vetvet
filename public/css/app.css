@@ -192,6 +192,9 @@ select:hover { border-color: var(--texte-2); }
 .champ-recherche { position: relative; flex: 1 1 150px; min-width: 0; }
 .champ-recherche i { position: absolute; left: var(--e-3); top: 50%; transform: translateY(-50%); color: var(--texte-2); pointer-events: none; }
 .champ-recherche input { padding-left: 38px; }
+/* Lignes de commande : colonne quantité étroite */
+.lignes-commande td:last-child, .lignes-commande th:last-child { width: 140px; }
+.lignes-commande td { vertical-align: top; }
 .resultats { margin: 0 0 var(--e-3); color: var(--texte-2); font-size: 14px; }
 
 /* ---------- Boutons ---------- */
