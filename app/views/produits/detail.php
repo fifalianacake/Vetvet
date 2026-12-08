@@ -1,0 +1,37 @@
+<?php
+/**
+ * @var array<string,mixed> $produit libelle, pu, categorie, nb_factures
+ * @var string|null $photo adresse de la photo, null s'il n'y en a pas
+ */
+
+$ar = fn($montant) => number_format((float) $montant, 0, ',', ' ') . ' Ar';
+$nb = (int) $produit['nb_factures'];
+?>
+<section class="carte carte-large">
+	<h1><?= htmlspecialchars($produit['libelle']) ?></h1>
+
+	<?php if ($photo !== null) { ?>
+		<p><img src="<?= htmlspecialchars($photo) ?>" alt="Photo : <?= htmlspecialchars($produit['libelle']) ?>" width="240"></p>
+	<?php } else { ?>
+		<p><i class="bi bi-image"></i> Aucune photo</p>
+	<?php } ?>
+
+	<dl>
+		<dt>Catégorie</dt>
+		<dd><?= htmlspecialchars($produit['categorie']) ?></dd>
+		<dt>Prix unitaire actuel</dt>
+		<dd><?= $ar($produit['pu']) ?></dd>
+		<dt>Nombre de fois facturé</dt>
+		<dd>
+			<?php if ($nb === 0) { ?>
+				Jamais facturé
+			<?php } else { ?>
+				Figure dans <?= $nb ?> facture<?= $nb > 1 ? 's' : '' ?>
+			<?php } ?>
+		</dd>
+	</dl>
+
+	<p class="actions">
+		<a class="bouton bouton-discret" href="/produits"><i class="bi bi-arrow-left"></i> Retour à la liste</a>
+	</p>
+</section>
