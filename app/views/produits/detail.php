@@ -2,6 +2,7 @@
 /**
  * @var array<string,mixed> $produit libelle, pu, categorie, nb_factures
  * @var string|null $photo adresse de la photo, null s'il n'y en a pas
+ * @var bool $peutModifier Gestionnaire ou Administrateur
  */
 
 $ar = fn($montant) => number_format((float) $montant, 0, ',', ' ') . ' Ar';
@@ -32,6 +33,9 @@ $nb = (int) $produit['nb_factures'];
 	</dl>
 
 	<p class="actions">
+		<?php if ($peutModifier) { ?>
+			<a class="bouton" href="/produits/<?= (int) $produit['id'] ?>/edit"><i class="bi bi-pencil"></i> Modifier</a>
+		<?php } ?>
 		<a class="bouton bouton-discret" href="/produits"><i class="bi bi-arrow-left"></i> Retour à la liste</a>
 	</p>
 </section>

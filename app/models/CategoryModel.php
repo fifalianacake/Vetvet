@@ -15,7 +15,7 @@ class CategoryModel
 
     public function findAll()
     {
-        $sql = "SELECT * FROM Category";
+        $sql = "SELECT * FROM Category WHERE deleted_at IS NULL";
         $stmt = $this->db->query($sql);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }

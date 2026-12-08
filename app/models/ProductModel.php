@@ -16,7 +16,7 @@ class ProductModel
     // Produit non supprimé, avec sa catégorie et le nombre de factures où il figure 
     public function find($id)
     {
-        $stmt = $this->db->prepare('SELECT p.id, p.libelle, p.pu, p.photo, c.libelle AS categorie,
+        $stmt = $this->db->prepare('SELECT p.id, p.libelle, p.pu, p.photo, p.category_id, c.libelle AS categorie,
                 (SELECT COUNT(DISTINCT l.order_id)
                  FROM "OrderLine" l
                  JOIN "Order" o ON o.id = l.order_id
@@ -28,22 +28,32 @@ class ProductModel
         $produit = $stmt->fetch(\PDO::FETCH_ASSOC);
         return $produit === false ? null : $produit;
     }
+    // Vrai si la catégorie existe et n'est pas supprimée
+    private function categorieExiste($id)
+    {
+        $stmt = $this->db->prepare('SELECT 1 FROM "Category" WHERE id = ? AND deleted_at IS NULL');
+        $stmt->execute([(int) $id]);
+        return $stmt->fetchColumn() !== false;
+    }
+
     public function valider($data)
     {
         $erreurs = [];
 
         if ($data['libelle'] === '') {
             $erreurs['libelle'] = 'Le libelle est obligatoire.';
-        } elseif (mb_strlen($data['libelle']) > 100) {
+        } elseif (mb_strlen($data['libelle']) > 150) {
             $erreurs['libelle'] = 'Le libelle ne doit pas depasser 100 caracteres.';
         }
 
-        if ($data['pu'] <= 0) {
-            $erreurs['pu'] = 'Le Prix doit être strictement positif';
+        if ($data['pu'] <= 0 || !is_numeric($data['pu'])) {
+            $erreurs['pu'] = 'Le Prix doit être un nombre strictement positif';
         }
 
         if ($data['category_id'] === '') {
             $erreurs['category_id'] = 'La catégorie est obligatoire';
+        } elseif (!ctype_digit($data['category_id']) || !$this->categorieExiste($data['category_id'])) {
+            $erreurs['category_id'] = "Cette catégorie n'existe pas.";
         }
 
         return $erreurs;
@@ -57,5 +67,16 @@ class ProductModel
         $stmt->bindValue(':category_id', $data['category_id']);
         $stmt->execute();
 
+    }
+
+    public function modifier($id, $data)
+    {
+        $stmt = $this->db->prepare("UPDATE Product SET libelle = :libelle, pu = :pu, category_id = :category_id
+            WHERE id = :id AND deleted_at IS NULL");
+        $stmt->bindValue(':libelle', $data['libelle']);
+        $stmt->bindValue(':pu', (double) $data['pu']);
+        $stmt->bindValue(':category_id', (int) $data['category_id']);
+        $stmt->bindValue(':id', (int) $id);
+        $stmt->execute();
     }
 }

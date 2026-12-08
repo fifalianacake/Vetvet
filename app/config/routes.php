@@ -3,7 +3,6 @@
 use app\controllers\CustomerController;
 use app\controllers\ProductController;
 use app\controllers\AuthController;
-use app\controllers\ProductController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -69,6 +68,8 @@ $router->group('', function (Router $router) use ($app) {
 			$router->post('/clients/create', [CustomerController::class, 'create']);
 			$router->get('/clients/@id:[0-9]+/edit', [CustomerController::class, 'showEdit']);
 			$router->post('/clients/@id:[0-9]+/edit', [CustomerController::class, 'edit']);
+			$router->get('/produits/@id:[0-9]+/edit', [ProductController::class, 'showEdit']);
+			$router->post('/produits/@id:[0-9]+/edit', [ProductController::class, 'edit']);
 		}, [new RoleMiddleware($app, RoleMiddleware::GESTION)]);
 
 		// Administrateur : suppressions

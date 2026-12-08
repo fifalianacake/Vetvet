@@ -38,7 +38,11 @@ class ProductController
             }
         }
 
-        $this->app->render('produits/detail', ['produit' => $produit, 'photo' => $photo], 'contenu');
+        $this->app->render('produits/detail', [
+            'produit' => $produit,
+            'photo' => $photo,
+            'peutModifier' => in_array($this->app->get('user')['role'], RoleMiddleware::GESTION, true)
+        ], 'contenu');
         $this->app->render('layout', [
             'titre' => $produit['libelle'],
             'user' => $this->app->get('user'),
@@ -83,6 +87,7 @@ class ProductController
         if (count($erreurs) > 0) {
             $this->app->response()->status(422);
             $this->page('product/create', 'Nouveau Produit', [['Clients', '/clients'], ['Nouveau Produit', null]], [
+                'categories' => (new CategoryModel(Flight::db()))->findAll(),
                 'erreurs' => $erreurs,
                 'anciens' => $donnees
             ]);
@@ -91,6 +96,68 @@ class ProductController
 
         $model->creer($donnees);
         $this->app->redirect('/clients');
+    }
+
+    public function showEdit($id)
+    {
+        $model = new ProductModel(Flight::db());
+        $produit = $model->find($id);
+        if ($produit === null) {
+            $this->app->notFound();
+            return;
+        }
+
+        // Pré-remplissage avec les valeurs de la base
+        $this->page('product/edit', 'Modifier ' . $produit['libelle'], $this->filModification($id, $produit['libelle']), [
+            'id' => (int) $id,
+            'categories' => (new CategoryModel(Flight::db()))->findAll(),
+            'erreurs' => [],
+            'anciens' => [
+                'libelle' => $produit['libelle'],
+                'pu' => $produit['pu'],
+                'category_id' => $produit['category_id']
+            ]
+        ]);
+    }
+
+    public function edit($id)
+    {
+        $model = new ProductModel(Flight::db());
+        $produit = $model->find($id);
+        if ($produit === null) {
+            $this->app->notFound();
+            return;
+        }
+
+        $data = $this->app->request()->data;
+        $donnees = [
+            'libelle' => trim((string) $data->libelle),
+            'pu' => trim((string) $data->pu),
+            'category_id' => trim((string) $data->category_id)
+        ];
+
+        $erreurs = $model->valider($donnees);
+
+        // Erreurs : on réaffiche le formulaire avec les valeurs saisies
+        if (count($erreurs) > 0) {
+            $this->app->response()->status(422);
+            $this->page('product/edit', 'Modifier ' . $produit['libelle'], $this->filModification($id, $produit['libelle']), [
+                'id' => (int) $id,
+                'categories' => (new CategoryModel(Flight::db()))->findAll(),
+                'erreurs' => $erreurs,
+                'anciens' => $donnees
+            ]);
+            return;
+        }
+
+        $model->modifier($id, $donnees);
+        $this->app->redirect('/produits/' . (int) $id);
+    }
+
+    // Fil d'Ariane des pages de modification : Produits > Libellé > Modifier
+    private function filModification($id, $libelle)
+    {
+        return [['Produits', '/produits'], [$libelle, '/produits/' . (int) $id], ['Modifier', null]];
     }
 
 }
