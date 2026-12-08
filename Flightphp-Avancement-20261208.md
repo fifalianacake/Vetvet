@@ -232,7 +232,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2 | Claude | Migration de la base : ajouter `Order.user_id` (créateur de la commande), `Order.statut` et `Customer.user_id` à la base déjà remplie, sans la reconstruire | Migration jouée d'abord sur une copie de `base.db`, puis `PRAGMA foreign_key_check` et comptage des lignes par compte et par statut ; base neuve reconstruite avec `schema.sql` + `seed.sql` pour comparer ; pages rechargées avec chaque rôle | `seed.sql` corrigé (virgule manquante dans les lignes de commandes) ; `creer()` complété pour enregistrer le compte connecté, sinon la création échouait sur la colonne obligatoire |
+| 9 | Claude | Migration du design : remplacer la feuille de style de départ par le Bold Design System (`public/css/app.css`, `layout.php`, vues clients et inscription) | … | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
