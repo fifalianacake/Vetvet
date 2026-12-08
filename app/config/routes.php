@@ -62,8 +62,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/clients/@id:[0-9]+', [CustomerController::class, 'detail']);
 		$router->get('/produits', [ProductController::class, 'list']);
 		$router->get('/produits/@id:[0-9]+', [ProductController::class, 'detail']);
-		$router->get('/factures', [OrderController::class, 'list']);
-		$router->get('/factures/@id:[0-9]+', [OrderController::class, 'detail']);
+	
 
 		// Gestionnaire, Administrateur 
 		$router->group('', function (Router $router) {
@@ -74,6 +73,8 @@ $router->group('', function (Router $router) use ($app) {
 			$router->get('/produits/@id:[0-9]+/edit', [ProductController::class, 'showEdit']);
 			$router->post('/produits/@id:[0-9]+/edit', [ProductController::class, 'edit']);
 			$router->post('/factures/@id:[0-9]+/annuler', [OrderController::class, 'annuler']);
+			$router->get('/factures', [OrderController::class, 'list']);
+			$router->get('/factures/@id:[0-9]+', [OrderController::class, 'detail']);
 		}, [new RoleMiddleware($app, RoleMiddleware::GESTION)]);
 
 		// Gestionnaire 
