@@ -250,7 +250,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 8/12/26 | 2h30 | Developement,Avancement,Base de donnes | yableau de bord,profil utilisateurs,design finalisés | … |
 
 ---
 
@@ -258,8 +258,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 3910) | Liste des produits avec leur catégorie, création et modification d'un produit ; création d'une commande à plusieurs lignes (prix unitaire copié, total recalculé) ; liste des commandes avec tri, filtres et pagination ; intégration du design |
+| Membre 2 (ETU 3903) | Détail d'un produit et d'une commande ; droits par rôle (création de produit réservée au gestionnaire, un utilisateur ne voit que ses propres commandes) ; statuts des commandes et changements de statut, annulation par le gestionnaire ; suppression logique d'un produit avec confirmation ; messages de succès et d'erreur, pages 403/404/500 |
 
 ---
 
