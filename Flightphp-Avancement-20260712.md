@@ -72,7 +72,9 @@
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+1. Le navigateur envoie une requête HTTP (par exemple `GET /clients`) au serveur, qui la confie toujours à `public/index.php` ; ce fichier charge la configuration, les services (base, session) et les routes.
+2. Flight cherche dans `app/config/routes.php` la route qui correspond à la méthode et à l'adresse, exécute ses middlewares (en-têtes de sécurité, connexion, rôle), puis appelle la méthode du contrôleur, ici `CustomerController::list`.
+3. Le contrôleur demande les données au modèle (requête SQL préparée sur la base SQLite), les passe à une vue qui produit le HTML dans le gabarit commun, et Flight renvoie cette réponse au navigateur, qui l'affiche.
 
 ---
 
