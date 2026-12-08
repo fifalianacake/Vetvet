@@ -4,7 +4,6 @@ namespace app\controllers;
 
 use app\models\ProductModel;
 use app\models\CategoryModel;
-use app\models\ProductModel;
 use app\middlewares\RoleMiddleware;
 use app\utils\Flash;
 use app\utils\Journal;

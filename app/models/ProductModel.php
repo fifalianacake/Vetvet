@@ -28,7 +28,6 @@ class ProductModel
         $produit = $stmt->fetch(\PDO::FETCH_ASSOC);
         return $produit === false ? null : $produit;
     }
-}
     public function valider($data)
     {
         $erreurs = [];
