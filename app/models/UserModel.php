@@ -22,7 +22,7 @@ class UserModel
 		return mb_strtolower(trim($email), 'UTF-8');
 	}
 
-	
+
 	public function trouverActifParEmail(string $email): ?array
 	{
 		$stmt = $this->db->prepare(
@@ -35,7 +35,7 @@ class UserModel
 		return $user === false ? null : $user;
 	}
 
-	
+
 	public function trouverActifParId(int $id): ?array
 	{
 		$stmt = $this->db->prepare(
@@ -54,6 +54,29 @@ class UserModel
 		$stmt = $this->db->prepare('SELECT 1 FROM "User" WHERE email = ?');
 		$stmt->execute([self::normaliserEmail($email)]);
 		return $stmt->fetchColumn() !== false;
+	}
+
+	public function emailPrisParAutre(string $email, int $id): bool
+	{
+		$stmt = $this->db->prepare('SELECT 1 FROM "User" WHERE email = ? AND id <> ?');
+		$stmt->execute([self::normaliserEmail($email), $id]);
+		return $stmt->fetchColumn() !== false;
+	}
+
+	public function hacheMotDePasse(int $id): ?string
+	{
+		$stmt = $this->db->prepare('SELECT mot_de_passe FROM "User" WHERE id = ? AND deleted_at IS NULL');
+		$stmt->execute([$id]);
+		$hache = $stmt->fetchColumn();
+		return $hache === false ? null : (string) $hache;
+	}
+
+	public function modifierProfil(int $id, string $nom, string $email): void
+	{
+		$stmt = $this->db->prepare(
+			'UPDATE "User" SET nom = ?, email = ? WHERE id = ? AND deleted_at IS NULL'
+		);
+		$stmt->execute([trim($nom), self::normaliserEmail($email), $id]);
 	}
 
 	public function idRole(string $libelle): ?int
@@ -86,6 +109,16 @@ class UserModel
 
 	public static function valider(string $nom, string $email, string $motDePasse): array
 	{
+		$erreurs = self::validerIdentite($nom, $email);
+		$erreurMdp = self::validerMotDePasse($motDePasse);
+		if ($erreurMdp !== null) {
+			$erreurs['mot_de_passe'] = $erreurMdp;
+		}
+		return $erreurs;
+	}
+
+	public static function validerIdentite(string $nom, string $email): array
+	{
 		$erreurs = [];
 		$nom = trim($nom);
 		$email = self::normaliserEmail($email);
@@ -96,11 +129,17 @@ class UserModel
 		if (mb_strlen($email) > 150 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
 			$erreurs['email'] = 'Saisissez une adresse e-mail valide.';
 		}
-		if (mb_strlen($motDePasse) < 8) {
-			$erreurs['mot_de_passe'] = 'Le mot de passe doit contenir au moins 8 caractères.';
-		} elseif (strlen($motDePasse) > 72) {
-			$erreurs['mot_de_passe'] = 'Le mot de passe est trop long (72 caractères maximum).';
-		}
 		return $erreurs;
+	}
+
+	public static function validerMotDePasse(string $motDePasse): ?string
+	{
+		if (mb_strlen($motDePasse) < 8) {
+			return 'Le mot de passe doit contenir au moins 8 caractères.';
+		}
+		if (strlen($motDePasse) > 72) {
+			return 'Le mot de passe est trop long (72 caractères maximum).';
+		}
+		return null;
 	}
 }
