@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 11/12/2026 |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
+| 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
 | 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
@@ -75,16 +75,20 @@ Pour la même raison, une nouvelle demande annule les liens précédents : un se
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | … |
+| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026 | … |
+| Renvoi possible du lien | [x] | 11/12/2026 | … |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | … |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | … |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | … |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+Un compte non vérifié peut se connecter, mais il n'a accès qu'à l'**accueil** et à son **profil** : changer de nom ou de mot de passe, corriger une adresse mal saisie, renvoyer le lien. Toutes les autres pages (clients, produits, commandes, tableau de bord, administration) répondent 403 « Vérifiez votre adresse e-mail », avec un bouton pour renvoyer le lien. La règle est une liste blanche (`EmailVerifieMiddleware::CHEMINS_AUTORISES`) : une page ajoutée plus tard est bloquée par défaut.
+
+Justification : l'inscription est ouverte à tous, et un compte inscrit avec l'adresse d'un client existant est relié à sa fiche, donc à ses commandes. Sans vérification, n'importe qui pourrait s'inscrire avec l'adresse d'un autre, voir la liste des clients et passer des commandes au nom de quelqu'un d'autre. On laisse quand même la connexion et le profil ouverts : bloquer la connexion empêcherait de corriger une adresse mal tapée à l'inscription.
+
+Les comptes de démonstration et ceux qui existaient avant cette étape sont considérés comme vérifiés (`seed.sql` et `seed.php`). Ils ont été créés avant l'envoi des liens, et les bloquer couperait l'accès à tous les comptes existants.
 
 ---
 

@@ -4,6 +4,9 @@
  * @var array<string,string> $erreursMdp erreurs du formulaire mot de passe
  * @var array<string,string> $anciens    valeurs à réafficher
  * @var string               $role       rôle du compte (affiché, jamais modifiable ici)
+ * @var string               $emailActuel    adresse du compte
+ * @var bool                 $emailVerifie   adresse du compte confirmée
+ * @var string|null          $emailEnAttente nouvelle adresse demandée, pas encore confirmée
  */
 
 $champErreur = function (array $liste, string $champ): void {
@@ -33,6 +36,17 @@ $attrErreur = function (array $liste, string $champ): string {
 		<input type="email" id="email" name="email" maxlength="150" required
 			autocomplete="username" value="<?= htmlspecialchars($anciens['email'] ?? '') ?>"<?= $attrErreur($erreurs, 'email') ?>>
 		<?php $champErreur($erreurs, 'email') ?>
+		<p class="aide">
+			<?php if ($emailVerifie) { ?>
+				<i class="bi bi-patch-check-fill" aria-hidden="true"></i> <?= htmlspecialchars($emailActuel) ?> est vérifiée.
+			<?php } else { ?>
+				<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> <?= htmlspecialchars($emailActuel) ?> n'est pas encore vérifiée.
+			<?php } ?>
+			Une nouvelle adresse ne remplace l'actuelle qu'après confirmation du lien qui lui est envoyé.
+		</p>
+		<?php if ($emailEnAttente !== null) { ?>
+			<p class="message message-avertissement" role="status"><span aria-hidden="true">⚠</span> En attente de confirmation : <strong><?= htmlspecialchars($emailEnAttente) ?></strong>. Ouvrez le lien reçu à cette adresse.</p>
+		<?php } ?>
 
 		<p>Rôle : <strong><?= htmlspecialchars($role) ?></strong> <span class="aide">(seul un administrateur peut le changer)</span></p>
 
@@ -40,6 +54,12 @@ $attrErreur = function (array $liste, string $champ): string {
 			<button type="submit" class="bouton"><i class="bi bi-check-lg"></i> Enregistrer</button>
 		</p>
 	</form>
+	<?php if (!$emailVerifie) { ?>
+		<form method="post" action="/verification/renvoyer">
+			<?= \app\utils\Csrf::champ() ?>
+			<button type="submit" class="bouton bouton-discret"><i class="bi bi-envelope"></i> Renvoyer le lien de vérification</button>
+		</form>
+	<?php } ?>
 </section>
 
 <section class="carte">

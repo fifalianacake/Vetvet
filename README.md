@@ -53,7 +53,8 @@ php -S localhost:8080 -t public
 
 - `accueil1` (et `accueil2`) voient seulement les commandes qu'ils ont créées : les factures impaires pour `accueil1`, les paires pour `accueil2`.
 - Pour **passer une commande**, un compte doit être relié à une fiche client. Dans les données de démonstration, seul `voahirana.rasoanaivo@gmail.com` l'est (fiche client n° 1).
-- Le formulaire d'inscription ne crée que des comptes « Utilisateur ». Une inscription crée aussi la fiche client du compte, qui peut donc commander tout de suite.
+- Le formulaire d'inscription ne crée que des comptes « Utilisateur ». Une inscription crée aussi la fiche client du compte. Le compte peut passer des commandes une fois son adresse e-mail vérifiée (voir « Vérification de l'adresse e-mail »).
+- Les adresses des comptes de démonstration sont déjà vérifiées.
 
 Les écrans utilisent des bibliothèques en ligne (icônes, police, Chart.js pour le tableau de bord) : il faut une connexion Internet pour un affichage complet. Sans Internet, le tableau de bord affiche ses valeurs dans un tableau à la place du graphique.
 
@@ -98,10 +99,12 @@ Les réglages se trouvent dans `app/config/config.php` (copie de `config_sample.
 | `auth.reinit_duree_admin` | `24 * 60 * 60` (24 heures) | Validité d'un lien envoyé par l'administrateur |
 | `auth.reinit_max_par_heure` | `3` | Demandes par adresse et par heure (au-delà, rien n'est envoyé, sans le dire) |
 | `auth.reinit_max_par_session` | `5` | Demandes par navigateur sur 15 minutes (au-delà : erreur 429) |
+| `auth.verif_duree` | `24 * 60 * 60` (24 heures) | Validité d'un lien de vérification d'adresse |
+| `auth.verif_max_par_heure` | `3` | Liens de vérification par compte et par heure (renvois et changements d'adresse) |
 
 Les variables d'environnement `VETVET_DB` et `VETVET_MAILS` remplacent le chemin de la base et celui du fichier des e-mails. Les tests s'en servent pour travailler sur des fichiers jetables.
 
-**Mise à jour d'une base existante :** si `base.db` a été créée avant le mot de passe oublié, lancer `php seed.php` une fois. Le script ajoute la table `PasswordReset` sans toucher aux données.
+**Mise à jour d'une base existante :** si `base.db` a été créée avec une version plus ancienne du projet, lancer `php seed.php` une fois. Le script ajoute les tables manquantes (`AuditLog`, `OrderStatusHistory`, `PasswordReset`, `EmailVerification`) et la colonne `User.email_verified_at`, sans toucher aux données. Les comptes déjà présents sont alors marqués comme vérifiés.
 
 ## Mot de passe oublié et e-mails
 
@@ -118,14 +121,24 @@ Règles appliquées :
 - Le lien est valable 30 minutes et ne sert qu'une fois. Une nouvelle demande annule le lien précédent.
 - L'administrateur peut aussi, depuis `/admin/comptes`, envoyer un lien à un utilisateur (valable 24 heures). Il ne voit ni ne choisit le nouveau mot de passe : le mot de passe actuel reste valable tant que l'utilisateur n'a pas utilisé le lien.
 
+## Vérification de l'adresse e-mail
+
+- **À l'inscription**, un lien valable 24 heures est envoyé (simulé, dans `app/log/mails.log`). Le compte peut se connecter tout de suite, mais tant que l'adresse n'est pas confirmée, seuls **l'accueil et le profil** sont accessibles. Les autres pages répondent « Vérifiez votre adresse e-mail » (403), avec un bouton pour renvoyer le lien. Un bandeau le rappelle en haut de chaque page.
+- **Renvoi :** bouton « Renvoyer le lien » dans le bandeau ou le profil. Un nouveau lien annule le précédent. Au plus 3 liens par heure.
+- **Le lien** ouvre une page avec un bouton « Confirmer l'adresse ». Il fonctionne connecté ou non (par exemple sur un téléphone) et ne sert qu'une fois.
+- **Changement d'adresse dans le profil :** le nom change tout de suite. La nouvelle adresse reçoit un lien, et **l'ancienne reste celle du compte** (connexion, e-mails) jusqu'à la confirmation. Le profil affiche « En attente de confirmation ». Après confirmation, l'ancienne adresse reçoit un message qui signale le changement.
+
+Démonstration : s'inscrire, ouvrir « Clients » (refusé), puis ouvrir le lien qui se trouve à la fin de `app/log/mails.log` et cliquer sur « Confirmer l'adresse ».
+
 ## Tests
 
 ```bash
 php tests/ProfilTest.php
 php tests/MotDePasseOublieTest.php
+php tests/VerificationEmailTest.php
 ```
 
-Chaque test crée une base temporaire à partir de `schema.sql` et `seed.sql`, lance le serveur PHP dessus, puis envoie de vraies requêtes. Le premier vérifie que le rôle ne peut pas être modifié depuis le profil (`role` et `id_role` refusés), que le nom et l'e-mail se modifient, et que le changement de mot de passe exige l'ancien. Le second vérifie le mot de passe oublié : même message que le compte existe ou non, jeton haché, expiration, usage unique, limites, et réinitialisation par l'administrateur. `base.db` et `app/log/mails.log` ne sont pas modifiés. L'extension PHP `curl` est nécessaire.
+Chaque test crée une base temporaire à partir de `schema.sql` et `seed.sql`, lance le serveur PHP dessus, puis envoie de vraies requêtes. `ProfilTest` vérifie que le rôle ne peut pas être modifié depuis le profil (`role` et `id_role` refusés), que le nom et l'e-mail se modifient, et que le changement de mot de passe exige l'ancien. `MotDePasseOublieTest` vérifie le mot de passe oublié : même message que le compte existe ou non, jeton haché, expiration, usage unique, limites, et réinitialisation par l'administrateur. `VerificationEmailTest` vérifie la vérification d'adresse : lien à l'inscription, pages bloquées avant vérification, renvoi et limite, confirmation par bouton, et changement d'adresse (l'ancienne reste valable jusqu'à la confirmation). `base.db` et `app/log/mails.log` ne sont pas modifiés. L'extension PHP `curl` est nécessaire.
 
 ## Scénario de démonstration
 
@@ -160,7 +173,7 @@ app/
 ├── utils/         messages flash, jeton CSRF, journal des erreurs
 └── views/         gabarit commun (layout.php), pages et partials/ (messages, liste vide)
 public/            point d'entrée (index.php), CSS et JavaScript
-tests/             tests du profil et du mot de passe oublié
+tests/             tests du profil, du mot de passe oublié et de la vérification d'adresse
 schema.sql         structure de la base
 seed.sql           données de démonstration
 maquettes/         wireframes des écrans

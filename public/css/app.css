@@ -285,6 +285,10 @@ main form:not(.filtres) > .bouton { margin-top: var(--e-6); }
 .message-erreur { background: var(--danger-clair); border-left-color: var(--danger); }
 .message-succes { background: var(--succes-clair); border-left-color: var(--succes); }
 .message-avertissement { background: var(--alerte-clair); border-left-color: var(--alerte); }
+/* Bandeau « adresse à vérifier » : le lien de renvoi passe à la ligne sur téléphone */
+.bandeau-verification { flex-wrap: wrap; }
+.bandeau-action { margin: 0 0 0 auto; }
+.bandeau-action .bouton-lien { color: var(--turquoise-fonce); font-weight: 600; }
 
 /* ---------- Tableaux ---------- */
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
