@@ -86,3 +86,17 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	});
 });
+
+// Double clic : après un envoi (et sa confirmation éventuelle), les boutons du formulaire sont désactivés
+document.addEventListener('submit', function (event) {
+	var formulaire = event.target;
+	if (event.defaultPrevented || formulaire.method.toLowerCase() !== 'post') {
+		return;
+	}
+	// désactivation après l'envoi effectif, sinon le navigateur ignorerait le bouton
+	setTimeout(function () {
+		formulaire.querySelectorAll('button[type="submit"]').forEach(function (bouton) {
+			bouton.disabled = true;
+		});
+	}, 0);
+});

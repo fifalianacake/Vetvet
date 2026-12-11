@@ -29,7 +29,7 @@ $id = (int) $client['id'];
 		<?php } ?>
 	</p>
 	<?php if ($peutSupprimer) { ?>
-		<form method="post" action="/clients/<?= $id ?>/delete" data-confirmer="<?= htmlspecialchars('Supprimer le client ' . $client['nom'] . ' ?') ?>">
+		<form method="post" action="/clients/<?= $id ?>/delete" data-confirmer="<?= htmlspecialchars('Supprimer le client ' . $client['nom'] . ' ?') ?>"> <?= \app\utils\Csrf::champ() ?>
 			<button type="submit" class="bouton bouton-discret">Supprimer</button>
 		</form>
 	<?php } ?>

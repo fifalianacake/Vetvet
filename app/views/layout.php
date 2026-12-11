@@ -27,7 +27,7 @@ $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"
 		<?php if (!empty($user)) { ?>
 			<div class="session">
 				<span><i class="bi bi-person-circle"></i> <?= htmlspecialchars($user['nom']) ?> · <?= htmlspecialchars($user['role']) ?></span>
-				<form method="post" action="/logout">
+				<form method="post" action="/logout"> <?= \app\utils\Csrf::champ() ?>
 					<button type="submit" class="bouton bouton-discret"><i class="bi bi-box-arrow-right"></i> Se déconnecter</button>
 				</form>
 			</div>

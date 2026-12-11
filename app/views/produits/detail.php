@@ -42,6 +42,7 @@ $nb = (int) $produit['nb_factures'];
 	<?php if ($peutSupprimer) { ?>
 		<form method="post" action="/produits/<?= (int) $produit['id'] ?>/delete" class="actions"
 			data-confirmer="<?= htmlspecialchars('Supprimer le produit ' . $produit['libelle'] . ' ?') ?>">
+			<?= \app\utils\Csrf::champ() ?>
 			<button type="submit" class="bouton bouton-discret"><i class="bi bi-trash"></i> Supprimer</button>
 		</form>
 	<?php } ?>

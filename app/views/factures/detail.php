@@ -85,6 +85,7 @@ $clientId = (int) $facture['customer_id'];
 		<?php $annulation = $suivant === 'cancelled'; ?>
 		<form method="post" action="/factures/<?= $id ?>/statut" class="actions"
 			<?php if ($annulation) { ?>data-confirmer="<?= htmlspecialchars('Annuler la facture n° ' . $id . ' de ' . $facture['client_nom'] . ' (' . $ar($facture['prix_total']) . ') ?') ?>"<?php } ?>>
+			<?= \app\utils\Csrf::champ() ?>
 			<input type="hidden" name="statut" value="<?= htmlspecialchars($suivant) ?>">
 			<button type="submit" class="bouton<?= $annulation ? ' bouton-discret' : '' ?>">
 				<i class="bi <?= $annulation ? 'bi-x-circle' : 'bi-check2-circle' ?>"></i>

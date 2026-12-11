@@ -13,7 +13,7 @@
 		<p class="message message-erreur" role="alert"><span aria-hidden="true">✕</span> <?= htmlspecialchars($erreur) ?></p>
 	<?php } ?>
 
-	<form method="post" action="/login" novalidate>
+	<form method="post" action="/login" novalidate> <?= \app\utils\Csrf::champ() ?>
 		<label for="email">E-mail</label>
 		<input type="email" id="email" name="email" maxlength="150" required autofocus
 			autocomplete="username" value="<?= htmlspecialchars($anciens['email'] ?? '') ?>">

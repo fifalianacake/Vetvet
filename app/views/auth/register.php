@@ -21,7 +21,7 @@ $attrErreur = function (string $champ) use ($erreurs): string {
 		<p class="message message-erreur" role="alert"><span aria-hidden="true">✕</span> Le formulaire contient des erreurs.</p>
 	<?php } ?>
 
-	<form method="post" action="/register" novalidate>
+	<form method="post" action="/register" novalidate> <?= \app\utils\Csrf::champ() ?>
 		<label for="nom">Nom</label>
 		<input type="text" id="nom" name="nom" maxlength="100" required autofocus
 			autocomplete="name" value="<?= htmlspecialchars($anciens['nom'] ?? '') ?>"<?= $attrErreur('nom') ?>>

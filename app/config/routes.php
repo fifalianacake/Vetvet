@@ -7,6 +7,7 @@ use app\controllers\AuthController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
+use app\middlewares\CsrfMiddleware;
 use app\utils\Journal;
 use flight\Engine;
 use flight\net\Router;
@@ -102,4 +103,4 @@ $router->group('', function (Router $router) use ($app) {
 
 	}, [AuthMiddleware::class]);
 
-}, [SecurityHeadersMiddleware::class]);
+}, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);

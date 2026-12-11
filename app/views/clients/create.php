@@ -6,7 +6,7 @@
     <?php } ?>
 
     <!-- novalidate : on laisse le serveur faire toute la validation -->
-    <form action="/clients/create" method="POST" novalidate>
+    <form action="/clients/create" method="POST" novalidate> <?= \app\utils\Csrf::champ() ?>
         <label for="nom">Nom <span class="requis" aria-hidden="true">*</span></label>
         <input type="text" id="nom" name="nom" <?= isset($erreurs['nom']) ? 'aria-invalid="true" ' : '' ?>value="<?= htmlspecialchars($anciens['nom']) ?>">
         <?php if (isset($erreurs['nom'])) { ?>

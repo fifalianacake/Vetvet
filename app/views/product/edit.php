@@ -5,7 +5,7 @@
         <p class="message message-erreur" role="alert">Le formulaire contient des erreurs.</p>
     <?php } ?>
 
-    <form action="/produits/<?= (int) $id ?>/edit" method="POST" novalidate>
+    <form action="/produits/<?= (int) $id ?>/edit" method="POST" novalidate> <?= \app\utils\Csrf::champ() ?>
         <label for="libelle">Libelle <span class="requis" aria-hidden="true">*</span></label>
         <input type="text" id="libelle" name="libelle" <?= isset($erreurs['libelle']) ? 'aria-invalid="true" ' : '' ?>value="<?= htmlspecialchars($anciens['libelle']) ?>">
         <?php if (isset($erreurs['libelle'])) { ?>

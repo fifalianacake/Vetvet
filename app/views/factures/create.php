@@ -11,7 +11,7 @@ $lignes = $anciens['lignes'];
         <p class="message message-erreur" role="alert">La commande contient des erreurs.</p>
     <?php } ?>
 
-    <form action="/factures/new" method="POST" novalidate>
+    <form action="/factures/new" method="POST" novalidate> <?= \app\utils\Csrf::champ() ?>
         <!-- le client est celui du compte connecté : il n'est pas envoyé par le formulaire -->
         <dl>
             <dt>Client</dt>
