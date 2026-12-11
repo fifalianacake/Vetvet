@@ -123,8 +123,7 @@ class MotDePasseController
 	public static function envoyerLien(Engine $app, int $userId, string $email, int $dureeSecondes, ?int $creePar): void
 	{
 		$jeton = (new PasswordResetModel($app->db()))->creer($userId, $dureeSecondes, $creePar);
-		$base = rtrim((string) ($app->get('url_application') ?: 'http://localhost:8000'), '/');
-		$lien = $base . '/reinitialiser/' . $jeton;
+		$lien = Mail::lien('/reinitialiser/' . $jeton);
 		$duree = self::dureeLisible($dureeSecondes);
 
 		$texte = $creePar === null

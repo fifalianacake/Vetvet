@@ -86,7 +86,8 @@ class AuthController
 			return;
 		}
 
-		Flash::succes('Votre compte est créé. Vous pouvez vous connecter.');
+		VerificationController::envoyerLien($this->app, $userId, $nom, $email, false);
+		Flash::succes('Votre compte est créé. Un lien de vérification a été envoyé à ' . $email . ' : ouvrez-le pour accéder à toutes les pages. Vous pouvez déjà vous connecter.');
 		$this->rediriger('/login');
 	}
 

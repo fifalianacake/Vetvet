@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\models\EmailVerificationModel;
 use app\models\UserModel;
 use app\utils\Csrf;
 use app\utils\Flash;
 use flight\Engine;
-use PDOException;
 
 
 class ProfilController
@@ -41,19 +41,14 @@ class ProfilController
 		$nom = trim((string) $data->nom);
 		$email = UserModel::normaliserEmail((string) $data->email);
 
-		$erreurs = UserModel::validerIdentite($nom, $email);
-		if (!isset($erreurs['email']) && $this->users->emailPrisParAutre($email, $id)) {
-			$erreurs['email'] = 'Cette adresse e-mail est déjà utilisée.';
-		}
+		$changeEmail = $email !== $user['email'];
 
-		if ($erreurs === []) {
-			try {
-				$this->users->modifierProfil($id, $nom, $email);
-			} catch (PDOException $e) {
-				if ($e->getCode() !== '23000') {
-					throw $e;
-				}
+		$erreurs = UserModel::validerIdentite($nom, $email);
+		if ($changeEmail && !isset($erreurs['email'])) {
+			if ($this->users->emailPrisParAutre($email, $id)) {
 				$erreurs['email'] = 'Cette adresse e-mail est déjà utilisée.';
+			} elseif (!VerificationController::peutEnvoyer($this->app, $id)) {
+				$erreurs['email'] = 'Trop de liens envoyés en une heure. Réessayez plus tard.';
 			}
 		}
 
@@ -63,7 +58,13 @@ class ProfilController
 			return;
 		}
 
-		Flash::succes('Votre profil a été mis à jour.');
+		$this->users->modifierNom($id, $nom);
+		if ($changeEmail) {
+			VerificationController::envoyerLien($this->app, $id, $nom, $email, true);
+			Flash::succes('Un lien de confirmation a été envoyé à ' . $email . '. Votre adresse actuelle (' . $user['email'] . ') reste celle du compte tant que vous ne l\'avez pas ouvert.');
+		} else {
+			Flash::succes('Votre profil a été mis à jour.');
+		}
 		$this->rediriger('/profil');
 	}
 
@@ -132,7 +133,12 @@ class ProfilController
 	private function page(array $data): void
 	{
 		$user = $this->app->get('user');
-		$data += ['erreurs' => [], 'erreursMdp' => [], 'anciens' => [], 'role' => $user['role']];
+		$data += [
+			'erreurs' => [], 'erreursMdp' => [], 'anciens' => [], 'role' => $user['role'],
+			'emailActuel' => $user['email'],
+			'emailVerifie' => !empty($user['email_verified_at']),
+			'emailEnAttente' => (new EmailVerificationModel($this->app->db()))->changementEnAttente((int) $user['id']),
+		];
 		$this->app->render('profil/show', $data, 'contenu');
 		// L'en-tête affiche le nom enregistré, pas celui en cours de saisie
 		$this->app->render('layout', ['titre' => 'Mon profil', 'user' => $user, 'filAriane' => [['Mon profil', null]]]);

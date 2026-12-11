@@ -71,6 +71,16 @@ $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"
 			</nav>
 		<?php } ?>
 
+		<?php if (!empty($user) && empty($user['email_verified_at']) && empty($sansBandeauVerification)) { ?>
+			<div class="message message-avertissement bandeau-verification" role="status">
+				<span aria-hidden="true">⚠</span>
+				<strong>Adresse à vérifier :</strong> ouvrez le lien envoyé à <?= htmlspecialchars($user['email']) ?> pour accéder à toutes les pages.
+				<form method="post" action="/verification/renvoyer" class="bandeau-action">
+					<?= \app\utils\Csrf::champ() ?>
+					<button type="submit" class="bouton-lien">Renvoyer le lien</button>
+				</form>
+			</div>
+		<?php } ?>
 		<?php $this->render('partials/flash') ?>
 		<?= $contenu ?>
 	</main>

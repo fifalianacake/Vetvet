@@ -270,4 +270,7 @@ INSERT INTO "User" (id, nom, email, mot_de_passe, id_role, deleted_at) VALUES
     (7, 'Rasoanaivo Voahirana', 'voahirana.rasoanaivo@gmail.com', '$2y$12$i16enA20C1UoKfGyDzaKsOqlijy2d6LtMFOPTpYuk0bWrOHzi53Le', 1, NULL);
 UPDATE "Customer" SET user_id = 7 WHERE id = 1;
 
+-- Comptes de démonstration : adresses considérées comme vérifiées (pas de lien à ouvrir pour la démo)
+UPDATE "User" SET email_verified_at = '2026-12-01 08:00:00';
+
 COMMIT;

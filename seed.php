@@ -47,10 +47,10 @@ if ($tableExiste === false) {
 }
 $db->exec('CREATE UNIQUE INDEX IF NOT EXISTS user_email_unique ON "User" (email)');
 
-// Tables ajoutées après les premières bases (AuditLog, OrderStatusHistory, PasswordReset) : créées ici si besoin.
+// Tables ajoutées après les premières bases (AuditLog, OrderStatusHistory, PasswordReset, EmailVerification) : créées ici si besoin.
 // C'est la partie de schema.sql qui suit le repère « === AuditLog », écrite en IF NOT EXISTS.
 $manquantes = [];
-foreach (['AuditLog', 'OrderStatusHistory', 'PasswordReset'] as $table) {
+foreach (['AuditLog', 'OrderStatusHistory', 'PasswordReset', 'EmailVerification'] as $table) {
 	$existe = $db->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '$table'")->fetchColumn();
 	if ($existe === false) {
 		$manquantes[] = $table;
@@ -67,6 +67,14 @@ $colonnes = $db->query('PRAGMA table_info("Product")')->fetchAll(PDO::FETCH_COLU
 if (!in_array('stock', $colonnes, true)) {
 	$db->exec('ALTER TABLE "Product" ADD COLUMN stock INTEGER CHECK (stock IS NULL OR stock >= 0)');
 	echo "Colonne Product.stock ajoutée.\n";
+// Colonne "User".email_verified_at (vérification de l'adresse, niveau 3).
+// Les comptes qui existaient avant sont considérés comme vérifiés : ils ont été créés avant
+// l'envoi des liens, et les bloquer d'un coup couperait l'accès à tous les comptes existants.
+$colonnes = array_column($db->query('PRAGMA table_info("User")')->fetchAll(PDO::FETCH_ASSOC), 'name');
+if (!in_array('email_verified_at', $colonnes, true)) {
+	$db->exec('ALTER TABLE "User" ADD COLUMN email_verified_at TEXT DEFAULT NULL');
+	$db->exec("UPDATE \"User\" SET email_verified_at = datetime('now')");
+	echo "Colonne User.email_verified_at ajoutée (comptes existants marqués vérifiés).\n";
 }
 
 // 2. Rôles, et données de démonstration si demandées
@@ -139,5 +147,6 @@ if ($erreurs !== []) {
 	exit(1);
 }
 
-$users->creer($nom, $email, $motDePasse, $idAdmin);
+// Premier administrateur créé au clavier par la personne qui installe : adresse considérée comme vérifiée
+$users->marquerVerifie($users->creer($nom, $email, $motDePasse, $idAdmin));
 echo 'Administrateur créé : ' . UserModel::normaliserEmail($email) . "\n";

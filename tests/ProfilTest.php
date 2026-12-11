@@ -11,6 +11,8 @@ if (php_sapi_name() !== 'cli') {
 
 $racine = dirname(__DIR__);
 $base = tempnam(sys_get_temp_dir(), 'vetvet_test_') . '.db';
+// E-mails simulés dans un fichier jetable : app/log/mails.log n'est pas touché
+$mails = tempnam(sys_get_temp_dir(), 'vetvet_mails_');
 
 $db = new PDO('sqlite:' . $base);
 $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -28,12 +30,13 @@ $serveur = proc_open(
 	[1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
 	$pipes,
 	$racine,
-	array_merge(getenv(), ['VETVET_DB' => $base])
+	array_merge(getenv(), ['VETVET_DB' => $base, 'VETVET_MAILS' => $mails])
 );
-register_shutdown_function(function () use ($serveur, $base): void {
+register_shutdown_function(function () use ($serveur, $base, $mails): void {
 	proc_terminate($serveur);
 	proc_close($serveur);
 	@unlink($base);
+	@unlink($mails);
 });
 for ($i = 0; $i < 50 && @fsockopen('127.0.0.1', $port) === false; $i++) {
 	usleep(100000);
@@ -114,8 +117,16 @@ $verifier($requete('POST', '/profil?role=Administrateur', ['nom' => 'Pirate', 'e
 
 echo "Profil : modification du nom et de l'e-mail\n";
 $verifier($requete('POST', '/profil', ['nom' => 'Nouveau Nom', 'email' => 'Nouveau@Test.mg']) === 303, 'enregistrement du nom et de l\'e-mail');
+$avant = $compte('profil@test.mg');
+$verifier($avant !== null && $avant['nom'] === 'Nouveau Nom', 'le nom est enregistré tout de suite');
+$verifier($compte('nouveau@test.mg') === null, 'l\'ancienne adresse reste celle du compte jusqu\'à la confirmation');
+// Lien de confirmation envoyé (simulé) à la nouvelle adresse, en minuscules
+$texteMails = (string) file_get_contents($mails);
+$lien = preg_match('#À : nouveau@test\.mg\n.*?/verification/([0-9a-f]{64})#s', $texteMails, $m) ? '/verification/' . $m[1] : null;
+$verifier($lien !== null, 'un lien de confirmation est envoyé à la nouvelle adresse');
+$verifier($requete('POST', (string) $lien) === 303, 'ouverture du lien et confirmation');
 $apres = $compte('nouveau@test.mg');
-$verifier($apres !== null && $apres['nom'] === 'Nouveau Nom', 'nom et e-mail (en minuscules) enregistrés');
+$verifier($apres !== null && $apres['nom'] === 'Nouveau Nom', 'après confirmation, la nouvelle adresse (en minuscules) remplace l\'ancienne');
 $verifier(($apres['role'] ?? null) === 'Utilisateur', 'le rôle n\'a pas bougé');
 $verifier($requete('POST', '/profil', ['nom' => 'X', 'email' => 'admin@vetvet.mg']) === 422, 'l\'e-mail d\'un autre compte est refusé (422)');
 
