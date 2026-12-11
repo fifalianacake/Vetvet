@@ -251,7 +251,7 @@ ORDER BY cle;
 - [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [x] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : …** 3f4420c9924ce93b8c8353d956b61507971da80f
 
 ---
 
@@ -304,3 +304,4 @@ Une ligne par séance de travail.
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Créations et gestions  de Tokens CSRF.
 
 **Points à reprendre avec l'enseignant :** …
+
