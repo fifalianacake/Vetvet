@@ -129,13 +129,21 @@ Chaque facture enregistre le compte qui l'a créée (`Order.user_id`). Tests fai
 
 - [x] Message d'erreur affiché près du champ concerné
 - [x] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
 - [x] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Inscription (`/register`) | - Nom : obligatoire, 100 caractères maximum<br>- E-mail : adresse valide, 150 caractères maximum<br>- E-mail : pas déjà utilisé par un autre compte<br>- Mot de passe : 8 caractères minimum, 72 maximum<br>- Confirmation : identique au mot de passe | - « Le nom est obligatoire (100 caractères maximum). »<br>- « Saisissez une adresse e-mail valide. »<br>- « Cette adresse e-mail est déjà utilisée. »<br>- « Le mot de passe doit contenir au moins 8 caractères. » / « Le mot de passe est trop long (72 caractères maximum). »<br>- « Les deux mots de passe ne sont pas identiques. » |
+| Connexion (`/login`) | - E-mail et mot de passe correspondent à un compte actif (même message dans les deux cas)<br>- Blocage temporaire après trop d'échecs | - « E-mail ou mot de passe incorrect » (401)<br>- « Trop de tentatives. Réessayez dans N minute(s). » (429) |
+| Client (création et modification) | - Nom : obligatoire, 100 caractères maximum<br>- Téléphone (facultatif) : 20 caractères maximum, chiffres, espaces et `+` au début uniquement<br>- E-mail (facultatif) : 150 caractères maximum, format valide | - « Le nom est obligatoire. » / « Le nom ne doit pas depasser 100 caracteres. »<br>- « Le telephone ne doit pas depasser 20 caracteres. » / « Le telephone ne doit contenir que des chiffres, des espaces et un + au debut. »<br>- « L'email ne doit pas depasser 150 caracteres. » / « L'email n'est pas valide. » |
+| Produit (création et modification) | - Libellé : obligatoire, 150 caractères maximum<br>- Prix : nombre strictement positif<br>- Catégorie : obligatoire et existante | - « Le libelle est obligatoire. » / « Le libelle ne doit pas depasser 100 caracteres. »<br>- « Le Prix doit être un nombre strictement positif »<br>- « La catégorie est obligatoire » / « Cette catégorie n'existe pas. » |
+| Commande (`/factures/new`) | - Client : celui du compte connecté , le compte doit avoir une fiche client<br>- Au moins une ligne remplie (lignes vides ignorées, 20 lignes maximum)<br>- Produit : choisi et existant, une seule fois par commande<br>- Quantité : entier entre 1 et 1000 | - « Votre compte n'est relié à aucune fiche client : vous ne pouvez pas passer de commande. »<br>- « Ajoutez au moins un produit à la commande. »<br>- « Choisissez un produit. » / « Ce produit est déjà sur une autre ligne : modifiez plutôt sa quantité. »<br>- « La quantité doit être un nombre entier entre 1 et 1000. » |
+| Changement de statut (`/factures/N/statut`) | - Transition autorisée depuis le statut actuel<br>- Statut non modifié entre-temps par quelqu'un d'autre | - « Ce changement de statut n'est pas possible pour une commande « … ». »<br>- « Le statut de cette commande vient d'être modifié par quelqu'un d'autre. » |
+| Suppression d'un client | Refusée si le client a des factures | « Ce client a N facture(s), il ne peut pas être supprimé. » |
+| Suppression d'un produit | Refusée si le produit figure dans des factures | « Cet acte figure dans N facture(s)… » |
+| Tous les formulaires POST | Jeton de formulaire valide et encore inutilisé (anti double envoi et CSRF) | « Formulaire expiré ou déjà envoyé. Recommencez depuis la page précédente. » (403) |
 
 ---
 
@@ -157,19 +165,28 @@ On a choisi le **blocage** : un client qui a des factures ne peut pas être supp
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] | 11/12/2026 | 3910 |
+| Chiffre d'affaires | [x] | 11/12/2026 | 3910 |
+| Commandes en attente | [x] | 11/12/2026 | 3910 |
+| Choix de la période | [x] | 11/12/2026 | 3910 |
+| Graphique d'évolution adapté à la donnée | [x] | 11/12/2026 | 3910 |
+| Totaux identiques à ceux des listes | [x] | 11/12/2026 | 3910 |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** On a choisi un Bar Chart car les données sont réparties par période (mois ou jour). Line chart n'est pas adapté car une projection sur la courbe à une date sans donnée aurait chiffre d'affaires correspondant.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT 
+     strftime('%Y-%m-%d', "date") AS cle,
+     SUM(prix_total) AS ca,
+     COUNT(*) AS commandes
+FROM "Order"
+WHERE deleted_at IS NULL
+  AND statut IN ('draft', 'validated', 'delivered')
+  AND date("date") BETWEEN :du AND :au
+GROUP BY cle
+ORDER BY cle;
 ```
 
 ---

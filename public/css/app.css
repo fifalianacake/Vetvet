@@ -298,3 +298,13 @@ dd { margin: 0; font-weight: 500; }
 /* Montant de la commande calculé en JavaScript */
 .total-commande { margin-top: 16px; text-align: right; font-size: 16px; }
 .total-commande strong { font-size: 18px; color: var(--turquoise-fonce); }
+
+/* ---------- Tableau de bord ---------- */
+.raccourcis { display: flex; flex-wrap: wrap; gap: var(--e-2); margin: 0 0 var(--e-3); }
+.raccourcis .actif { border-color: var(--turquoise-fonce); color: var(--turquoise-fonce); font-weight: 600; }
+.indicateurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--e-4); margin: var(--e-4) 0; }
+.indicateur { display: flex; flex-direction: column; gap: var(--e-1); padding: var(--e-4); border: 1px solid var(--bordure); border-radius: var(--rayon); background: var(--fond); }
+.indicateur strong { font-size: 26px; line-height: 1.2; color: var(--turquoise-fonce); }
+.indicateur-libelle { color: var(--texte-2); font-size: 14px; }
+.indicateur-aide { color: var(--texte-2); font-size: 13px; }
+.graphique { position: relative; height: 300px; }

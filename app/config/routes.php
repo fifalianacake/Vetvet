@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\CustomerController;
+use app\controllers\DashboardController;
 use app\controllers\OrderController;
 use app\controllers\ProductController;
 use app\controllers\ProfilController;
@@ -76,6 +77,7 @@ $router->group('', function (Router $router) use ($app) {
 
 		// Gestionnaire, Administrateur 
 		$router->group('', function (Router $router) {
+			$router->get('/dashboard', [DashboardController::class, 'getDashboard']);
 			$router->get('/clients/create', [CustomerController::class, 'showCreate']);
 			$router->post('/clients/create', [CustomerController::class, 'create']);
 			$router->get('/clients/@id:[0-9]+/edit', [CustomerController::class, 'showEdit']);
