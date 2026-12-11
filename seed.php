@@ -67,6 +67,7 @@ $colonnes = $db->query('PRAGMA table_info("Product")')->fetchAll(PDO::FETCH_COLU
 if (!in_array('stock', $colonnes, true)) {
 	$db->exec('ALTER TABLE "Product" ADD COLUMN stock INTEGER CHECK (stock IS NULL OR stock >= 0)');
 	echo "Colonne Product.stock ajoutée.\n";
+}
 // Colonne "User".email_verified_at (vérification de l'adresse, niveau 3).
 // Les comptes qui existaient avant sont considérés comme vérifiés : ils ont été créés avant
 // l'envoi des liens, et les bloquer d'un coup couperait l'accès à tous les comptes existants.
