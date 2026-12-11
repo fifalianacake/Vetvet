@@ -63,21 +63,23 @@ Les écrans utilisent des bibliothèques en ligne (icônes, police, Chart.js pou
 |---|---|---|---|---|
 | Clients : liste, recherche, tri, détail | `/clients` | ✓ | ✓ | ✓ |
 | Clients : création et modification | `/clients/create` | | ✓ | ✓ |
-| Produits : liste, filtre par catégorie, détail | `/produits` | ✓ | ✓ | ✓ |
+| Produits : liste (avec stock), filtre par catégorie, détail | `/produits` | ✓ | ✓ | ✓ |
 | Produits : création | `/product/create` | | ✓ | |
 | Produits : modification | `/produits/N/edit` | | ✓ | ✓ |
-| Commandes : liste (filtres client et dates) et détail | `/factures` | ses commandes | toutes | toutes |
+| Commandes : liste (filtres client et dates) et détail, avec l'historique des statuts | `/factures` | ses commandes | toutes | toutes |
 | Commandes : saisie (plusieurs lignes, total recalculé) | `/factures/new` | ✓ | | ✓ |
 | Commandes : changement de statut, annulation | détail d'une commande | | ✓ | |
 | Suppression logique d'un client ou d'un produit (avec confirmation) | fiche | | | ✓ |
 | Tableau de bord (commandes du jour, chiffre d'affaires, en attente, graphique par période) | `/dashboard` | | ✓ | ✓ |
 | Profil : nom, e-mail, mot de passe (avec l'ancien) | `/profil` (clic sur son nom) | ✓ | ✓ | ✓ |
 | Mot de passe oublié (sans être connecté) | `/mot-de-passe-oublie` | ✓ | ✓ | ✓ |
-| Comptes : envoi d'un lien de réinitialisation | `/admin/comptes` | | | ✓ |
+| Comptes : changement de rôle, envoi d'un lien de réinitialisation | `/admin/comptes` | | | ✓ |
+| Journal des actions sensibles (liste paginée, filtres action, utilisateur et dates) | `/admin/journal` | | | ✓ |
 
 Règles à connaître :
 
-- **Statuts d'une commande :** Brouillon → Validée → Livrée. Une commande Brouillon ou Validée peut être Annulée. Livrée et Annulée sont définitives.
+- **Statuts d'une commande :** Brouillon → Validée → Livrée. Une commande Brouillon ou Validée peut être Annulée. Livrée et Annulée sont définitives. Seul le gestionnaire change le statut ; les transitions sont contrôlées côté serveur.
+- **Stock :** chaque produit a un stock facultatif (champ vide : produit non suivi, comme une consultation). La validation d'une commande retire les quantités du stock et est refusée, avec la liste des produits concernés, si le stock est insuffisant. Annuler une commande validée remet les quantités ; un brouillon ne touche pas au stock.
 - **Prix :** le prix du produit est copié dans la ligne au moment de la commande. Changer le prix d'un produit ne modifie donc pas les anciennes commandes.
 - **Suppression :** elle est logique (`deleted_at`) : la ligne reste en base mais disparaît des listes. Un client qui a des factures, ou un produit présent dans une facture, ne peut pas être supprimé.
 - **Profil :** le rôle ne se change jamais depuis le profil. Une requête qui contient un champ `role` ou `id_role` est refusée (erreur 400).
@@ -101,7 +103,26 @@ Les réglages se trouvent dans `app/config/config.php` (copie de `config_sample.
 
 Les variables d'environnement `VETVET_DB` et `VETVET_MAILS` remplacent le chemin de la base et celui du fichier des e-mails. Les tests s'en servent pour travailler sur des fichiers jetables.
 
-**Mise à jour d'une base existante :** si `base.db` a été créée avant le mot de passe oublié, lancer `php seed.php` une fois. Le script ajoute la table `PasswordReset` sans toucher aux données.
+**Mise à jour d'une base existante :** si `base.db` a été créée avant ces fonctions, lancer `php seed.php` une fois. Le script ajoute ce qui manque sans toucher aux données : la table `PasswordReset` (mot de passe oublié), les tables `AuditLog` (journal) et `OrderStatusHistory` (historique des statuts), et la colonne `Product.stock` (les produits existants sont alors non suivis en stock jusqu'à ce qu'un stock soit saisi).
+
+## Journal des actions sensibles et historique des statuts
+
+**Journal (`AuditLog`).** L'administrateur le consulte sur `/admin/journal` : liste paginée, du plus récent au plus ancien, avec filtres par action, par utilisateur (nom du compte ou e-mail saisi) et par dates. Actions enregistrées :
+
+| Action | Quand |
+|---|---|
+| Connexion échouée | mauvais mot de passe ou e-mail inconnu (le compte visé est noté s'il existe) |
+| Blocage temporaire | le nombre maximal d'échecs (`auth.max_echecs`) est atteint |
+| Client supprimé, Produit supprimé | suppression logique par l'administrateur (numéro et nom dans le détail) |
+| Rôle modifié | l'administrateur change le rôle d'un compte (ancien et nouveau rôle dans le détail) |
+| Lien de réinitialisation envoyé par l'administrateur | depuis `/admin/comptes` |
+| Mot de passe réinitialisé par lien | un utilisateur choisit un nouveau mot de passe avec un lien |
+
+Règles : jamais de mot de passe, de jeton ni d'identifiant de session dans le journal, et pas d'adresse IP. Une erreur d'écriture du journal n'empêche pas l'action elle-même (l'erreur va dans `app/log/erreurs.log`). Pour journaliser une nouvelle action : `Audit::enregistrer('action', $userId, $email, $details)` dans le contrôleur, puis son libellé dans `AuditLogModel::LIBELLES`. Les suppressions définitives ne sont pas encore journalisées car elles n'existent pas dans l'application.
+
+**Changement de rôle.** Dans `/admin/comptes`, l'administrateur choisit le rôle d'un compte. Il ne peut pas modifier son propre rôle (il reste donc toujours un administrateur). Le nouveau rôle s'applique à la page suivante de la personne, sans reconnexion.
+
+**Historique des statuts (`OrderStatusHistory`).** Le détail d'une commande affiche, du plus ancien au plus récent, sa création et chaque changement de statut (ancien statut → nouveau statut, date, compte qui l'a fait). La ligne est écrite dans la même transaction que le changement : l'un ne va pas sans l'autre. Les commandes créées avant cette fonction n'ont pas d'historique (« Aucun historique enregistré »).
 
 ## Mot de passe oublié et e-mails
 
@@ -139,6 +160,8 @@ Partir d'une base neuve (`rm base.db && php seed.php --demo`), puis :
 6. **Suppression avec confirmation :** connecté en administrateur, supprimer un client qui a des factures : la suppression est refusée avec un message. Supprimer un client sans facture : il disparaît de la liste.
 7. **Tableau de bord :** en gestionnaire, ouvrir `/dashboard`, choisir une période et comparer le nombre de commandes avec la liste `/factures` filtrée sur les mêmes dates.
 8. **Mot de passe :** cliquer sur son nom en haut à droite, puis remplir « Changer de mot de passe » : l'ancien est obligatoire. Se déconnecter et se reconnecter avec le nouveau.
+9. **Historique et stock :** en gestionnaire, ouvrir une commande Brouillon et la passer à « Validée » : son détail affiche l'historique des statuts. Les croquettes (stock 3) sont refusées à la validation si la commande en demande plus. Annuler une commande validée remet les quantités dans le stock (visible dans `/produits`).
+10. **Journal :** saisir un mauvais mot de passe sur la page de connexion, puis se connecter en administrateur et ouvrir `/admin/journal` : la connexion échouée y figure. Changer le rôle d'un compte dans `/admin/comptes` ajoute une ligne « Rôle modifié ».
 
 ## Repartir d'une base vide
 
@@ -157,7 +180,7 @@ app/
 ├── controllers/   lecture de la requête, choix de la réponse
 ├── middlewares/   connexion obligatoire, rôles, jeton CSRF, en-têtes de sécurité
 ├── models/        requêtes SQL
-├── utils/         messages flash, jeton CSRF, journal des erreurs
+├── utils/         messages flash, jeton CSRF, journal des erreurs (Journal), journal des actions (Audit)
 └── views/         gabarit commun (layout.php), pages et partials/ (messages, liste vide)
 public/            point d'entrée (index.php), CSS et JavaScript
 tests/             tests du profil et du mot de passe oublié

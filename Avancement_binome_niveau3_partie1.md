@@ -165,6 +165,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | 3 | Claude | Je lui ai demandé de modifier seed.php, schema.sql, et seed.sql (Audit) | Table créée | … |
 | 4 | Claude | Je lui ai demandé de modifier seed.php, schema.sql, et seed.sql (Historique) | Table créée | … |
+| 6 | Claude | Je lui ai demandé de modifier le README pour les nouvelles fonctionnalités | README compréhensible | … |
 
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
