@@ -215,6 +215,6 @@ Une ligne par séance de travail.
 
 **Difficultés principales :** …
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** Toutes les actions sensibles doivent être traçables.
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** Toutes les actions sensibles doivent être traçables.Les informations sensibles doivent toujours êtres protégées
 
 **Points à reprendre avec l'enseignant :** …
