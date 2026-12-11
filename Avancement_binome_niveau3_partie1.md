@@ -113,16 +113,19 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 11/12/2026 | 3910 |
+| Enregistrement automatique à chaque changement de statut | [x] | 11/12/2026 | 3910 |
+| Affichage chronologique dans le détail d'une commande | [x] | 11/12/2026 | 3910 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11/12/2026 | 3910 |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| Brouillon (draft) | Validée (validated), Annulée | Utilisateur |
+| Validée (validated) | Livrée | Gestionnaire |
+| Annulée (cancelled) | Pas de statut | Gestionnaire |
+
 
 ---
 
