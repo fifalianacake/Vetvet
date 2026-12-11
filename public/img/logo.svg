@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="VetVet">
+  <title>VetVet</title>
+  <rect width="128" height="128" rx="28" fill="#077a9c"/>
+  <!-- coussinets de la patte -->
+  <g fill="#ffffff">
+    <ellipse cx="31" cy="56" rx="10" ry="13" transform="rotate(-20 31 56)"/>
+    <ellipse cx="51" cy="35" rx="10" ry="14" transform="rotate(-6 51 35)"/>
+    <ellipse cx="77" cy="35" rx="10" ry="14" transform="rotate(6 77 35)"/>
+    <ellipse cx="97" cy="56" rx="10" ry="13" transform="rotate(20 97 56)"/>
+    <path d="M64 56c-17 0-34 18-34 33 0 11 8 16 17 16 7 0 12-3 17-3s10 3 17 3c9 0 17-5 17-16 0-15-17-33-34-33z"/>
+  </g>
+  <!-- croix de soin -->
+  <path fill="#27ae60" d="M58 72h12v9h9v12h-9v9H58v-9h-9V81h9z"/>
+</svg>

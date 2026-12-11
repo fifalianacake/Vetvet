@@ -189,7 +189,7 @@ class OrderController
         $this->app->render('layout', [
             'titre' => $titre,
             'user' => $user,
-            'filAriane' => [['Clients', '/clients'], [$facture['client_nom'], $this->urlClient($facture)], [$titre, null]]
+            'filAriane' => [['Commandes', '/factures'], [$titre, null]]
         ]);
     }
 
@@ -242,11 +242,6 @@ class OrderController
         if ($proprietaire !== null && (int) $facture['user_id'] !== $proprietaire) {
             RoleMiddleware::refuser($this->app);
         }
-    }
-
-    private function urlClient($facture)
-    {
-        return $facture['client_supprime'] === null ? '/clients/' . (int) $facture['customer_id'] : null;
     }
 
 }
