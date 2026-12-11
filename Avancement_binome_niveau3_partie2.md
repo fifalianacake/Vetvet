@@ -23,10 +23,10 @@
 ## Prérequis : niveau 3, partie 1 validée
 
 - [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
+- [x] Vérification de l'adresse e-mail fonctionnelle
 - [x] Journal des actions sensibles consultable par l'administrateur
 - [x] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis
+- [x] Les tests de sécurité de la partie 1 sont réussis
 
 **Points de la partie 1 encore fragiles à corriger avant de continuer :** …
 
