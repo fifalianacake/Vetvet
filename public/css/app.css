@@ -79,6 +79,7 @@ h2 { font-size: 20px; line-height: 1.3; font-weight: 600; margin: var(--e-8) 0 v
 	text-decoration: none;
 }
 .entete .marque i { color: var(--vert); }
+.entete .marque img { display: block; }
 .session { display: flex; align-items: center; gap: var(--e-4); color: var(--texte-2); font-size: 14px; }
 .session form { margin: 0; }
 .session > a { color: inherit; text-decoration: none; }
@@ -322,6 +323,34 @@ th a:hover { color: var(--turquoise-fonce); }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--e-2) var(--e-6); margin: 0; }
 dt { color: var(--texte-2); }
 dd { margin: 0; font-weight: 500; }
+
+/* ---------- Petits écrans (téléphone) ---------- */
+@media (max-width: 600px) {
+	h1 { font-size: 22px; }
+	h2 { font-size: 18px; margin-top: var(--e-6); }
+	.carte { padding: var(--e-4); }
+
+	/* Barre du haut : le nom et le bouton passent à la ligne au lieu de se chevaucher */
+	.entete { height: auto; min-height: 60px; padding: var(--e-2) var(--e-4); flex-wrap: wrap; gap: var(--e-2); }
+	.session { flex-wrap: wrap; justify-content: flex-end; gap: var(--e-2); min-width: 0; }
+	.session .bouton { white-space: nowrap; }
+
+	/* Menu : défilement horizontal, sans retour à la ligne */
+	.menu { overflow-x: auto; padding: 0 var(--e-2); }
+	.menu a { flex: none; white-space: nowrap; padding: 0 var(--e-3); }
+
+	.titre-page { flex-wrap: wrap; }
+
+	/* Tableaux : défilement horizontal dans la carte plutôt que page élargie */
+	table { display: block; overflow-x: auto; }
+	.lignes-commande td:last-child, .lignes-commande th:last-child { width: 110px; }
+
+	.pagination { flex-wrap: wrap; }
+	dl { grid-template-columns: 1fr; gap: 0; }
+	dd { margin-bottom: var(--e-3); }
+	.total-commande { text-align: left; }
+	.graphique { height: 240px; }
+}
 
 /* Impression d'une facture : on ne garde que le contenu */
 @media print {
