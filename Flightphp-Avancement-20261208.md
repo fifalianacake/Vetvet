@@ -41,8 +41,8 @@
 | 3 | Tri, recherche et filtres | Terminé | 11/12/2026 |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | Terminé | 08/12/2026 |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
+| 6 | Tableau de bord | Terminé | 11/12/2026 |
+| 7 | Profil et paramètres | Terminé | 11/12/2026 |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
