@@ -168,16 +168,25 @@ On a choisi le **blocage** : un client qui a des factures ne peut pas être supp
 | Commandes du jour | [x] | 11/12/2026 | 3910 |
 | Chiffre d'affaires | [x] | 11/12/2026 | 3910 |
 | Commandes en attente | [x] | 11/12/2026 | 3910 |
-| Choix de la période | [x] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Choix de la période | [x] | 11/12/2026 | 3910 |
+| Graphique d'évolution adapté à la donnée | [x] | 11/12/2026 | 3910 |
+| Totaux identiques à ceux des listes | [x] | 11/12/2026 | 3910 |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** On a choisi un Bar Chart car les données sont réparties par période (mois ou jour). Line chart n'est pas adapté car une projection sur la courbe à une date sans donnée aurait chiffre d'affaires correspondant.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT 
+     strftime('%Y-%m-%d', "date") AS cle,
+     SUM(prix_total) AS ca,
+     COUNT(*) AS commandes
+FROM "Order"
+WHERE deleted_at IS NULL
+  AND statut IN ('draft', 'validated', 'delivered')
+  AND date("date") BETWEEN :du AND :au
+GROUP BY cle
+ORDER BY cle;
 ```
 
 ---
