@@ -39,6 +39,7 @@ class OrderController
             'client' => $_GET['client'] ?? '',
             'du' => $date($_GET['du'] ?? ''),
             'au' => $date($_GET['au'] ?? ''),
+            'retard' => ($_GET['retard'] ?? '') === '1' ? '1' : '',
             'user_id' => $this->proprietaireImpose()
         ];
 

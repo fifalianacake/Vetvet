@@ -24,6 +24,16 @@ class OrderModel
         'cancelled' => []
     ];
 
+    public const DELAI_RETARD_JOURS = 7;
+    public const CONDITION_RETARD = 'o.statut = \'validated\' AND date(COALESCE(
+            (SELECT MAX(h."date") FROM "OrderStatusHistory" h WHERE h.order_id = o.id AND h.nouveau_statut = \'validated\'),
+            o."date")) < :limite_retard';
+
+    public static function limiteRetard(): string
+    {
+        return date('Y-m-d', strtotime('-' . self::DELAI_RETARD_JOURS . ' days'));
+    }
+
     public const TRIS = ['id' => 'o.id', 'date' => 'o."date"', 'client' => 'c.nom', 'total' => 'o.prix_total'];
 
     // $filtres['user_id'] non nul : seulement les factures créées par ce compte
@@ -39,6 +49,9 @@ class OrderModel
         if ($filtres['au'] !== '') {
             $where .= ' AND date(o."date") <= :au';
         }
+        if (($filtres['retard'] ?? '') === '1') {
+            $where .= ' AND ' . self::CONDITION_RETARD;
+        }
         return $where;
     }
 
@@ -53,6 +66,9 @@ class OrderModel
         }
         if ($filtres['au'] !== '') {
             $stmt->bindValue(':au', $filtres['au']);
+        }
+        if (($filtres['retard'] ?? '') === '1') {
+            $stmt->bindValue(':limite_retard', self::limiteRetard());
         }
     }
 

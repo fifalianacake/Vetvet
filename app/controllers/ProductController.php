@@ -34,7 +34,8 @@ class ProductController
 
         $filtres = [
             'libelle' => $_GET['libelle'] ?? '',
-            'category_id' => ctype_digit($_GET['category_id'] ?? '') ? $_GET['category_id'] : ''
+            'category_id' => ctype_digit($_GET['category_id'] ?? '') ? $_GET['category_id'] : '',
+            'stock' => ($_GET['stock'] ?? '') === 'bas' ? 'bas' : ''
         ];
 
         $tri = $_GET['tri'] ?? 'id';

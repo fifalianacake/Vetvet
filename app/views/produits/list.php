@@ -31,6 +31,11 @@ $lienTri = function ($colonne, $label) use ($tri, $ordre, $filtres, $nbParPage) 
             <?php } ?>
         </select>
 
+        <select name="stock" aria-label="Filtrer par stock">
+            <option value="">Tous les stocks</option>
+            <option value="bas" <?= $filtres['stock'] === 'bas' ? 'selected' : '' ?>>Stock bas (<?= \app\models\ProductModel::SEUIL_STOCK_BAS ?> ou moins)</option>
+        </select>
+
         <select name="nb_par_page" aria-label="Produits par page">
             <option value="5" <?= $nbParPage == 5 ? 'selected' : '' ?>>5</option>
             <option value="10" <?= $nbParPage == 10 ? 'selected' : '' ?>>10</option>
@@ -58,7 +63,7 @@ $lienTri = function ($colonne, $label) use ($tri, $ordre, $filtres, $nbParPage) 
                 'icone'    => 'bi-search',
                 'message'  => trim($filtres['libelle']) !== ''
                     ? 'Aucun produit ne correspond à « ' . trim($filtres['libelle']) . ' ».'
-                    : 'Aucun produit dans cette catégorie.',
+                    : ($filtres['stock'] === 'bas' ? 'Aucun produit en stock bas.' : 'Aucun produit dans cette catégorie.'),
                 'consigne' => 'Vérifiez l\'orthographe ou choisissez une autre catégorie.',
                 'actions'  => [['Réinitialiser les filtres', '/produits', 'bi-x-lg', true]],
             ]);

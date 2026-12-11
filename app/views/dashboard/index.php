@@ -12,6 +12,28 @@ $donneesGraphique = [
 <section class="carte carte-large">
 	<h1>Tableau de bord</h1>
 
+	<?php $s = fn(int $n) => $n > 1 ? 's' : ''; ?>
+	<ul class="alertes" aria-label="Alertes">
+		<?php if ($alerteStock > 0) { ?>
+			<li class="alerte alerte-attention">
+				<i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+				<span><strong>Attention :</strong> <?= $alerteStock ?> produit<?= $s($alerteStock) ?> en stock bas (<?= \app\models\ProductModel::SEUIL_STOCK_BAS ?> unités ou moins)</span>
+				<a href="/produits?stock=bas">Voir les produits</a>
+			</li>
+		<?php } else { ?>
+			<li class="alerte alerte-ok"><i class="bi bi-check-circle" aria-hidden="true"></i> <span>Aucun produit en stock bas</span></li>
+		<?php } ?>
+		<?php if ($alerteRetard > 0) { ?>
+			<li class="alerte alerte-attention">
+				<i class="bi bi-clock-history" aria-hidden="true"></i>
+				<span><strong>Attention :</strong> <?= $alerteRetard ?> commande<?= $s($alerteRetard) ?> en retard (validée<?= $s($alerteRetard) ?> depuis plus de <?= \app\models\OrderModel::DELAI_RETARD_JOURS ?> jours, non livrée<?= $s($alerteRetard) ?>)</span>
+				<a href="/factures?retard=1">Voir les commandes</a>
+			</li>
+		<?php } else { ?>
+			<li class="alerte alerte-ok"><i class="bi bi-check-circle" aria-hidden="true"></i> <span>Aucune commande en retard</span></li>
+		<?php } ?>
+	</ul>
+
 	<?php if ($periodeInvalide) { ?>
 		<p class="erreur-champ"><i class="bi bi-info-circle"></i> Période invalide : les 30 derniers jours sont affichés.</p>
 	<?php } ?>

@@ -4,6 +4,8 @@ namespace app\models;
 
 class ProductModel
 {
+    public const SEUIL_STOCK_BAS = 5;
+
     public const DOSSIER_PHOTOS = '/uploads/produits/';
 
     private $db;
@@ -54,6 +56,9 @@ class ProductModel
         $where = 'p.deleted_at IS NULL AND p.libelle LIKE :libelle';
         if ($filtres['category_id'] !== '') {
             $where .= ' AND p.category_id = :category_id';
+        }
+        if (($filtres['stock'] ?? '') === 'bas') {
+            $where .= ' AND p.stock IS NOT NULL AND p.stock <= ' . (int) self::SEUIL_STOCK_BAS;
         }
         return $where;
     }

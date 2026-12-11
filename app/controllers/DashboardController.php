@@ -59,6 +59,8 @@ class DashboardController
             'commandes' => $model->commandesDuJour($jour),
             'ca' => $model->chiffreAffaires($du, $au),
             'attente' => $model->commandesEnAttente($du, $au),
+            'alerteStock' => $model->produitsEnStockBas(),
+            'alerteRetard' => $model->commandesEnRetard(),
             'points' => $model->evolutionCA($du, $au),
             'parMois' => $model->parMois($du, $au),
         ]);

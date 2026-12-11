@@ -43,6 +43,21 @@ class DashboardModel
         return (int) $stmt->fetchColumn();
     }
 
+    public function produitsEnStockBas(): int
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM "Product" p
+            WHERE p.deleted_at IS NULL AND p.stock IS NOT NULL AND p.stock <= :seuil');
+        $stmt->execute([':seuil' => ProductModel::SEUIL_STOCK_BAS]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function commandesEnRetard(): int
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM "Order" o WHERE o.deleted_at IS NULL AND ' . OrderModel::CONDITION_RETARD);
+        $stmt->execute([':limite_retard' => OrderModel::limiteRetard()]);
+        return (int) $stmt->fetchColumn();
+    }
+
     public function premiereDate(): ?string
     {
         $date = $this->db->query('SELECT MIN(date("date")) FROM "Order" WHERE deleted_at IS NULL')->fetchColumn();

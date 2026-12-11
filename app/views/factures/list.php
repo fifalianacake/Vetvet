@@ -27,6 +27,11 @@ $lienTri = function ($colonne, $label) use ($tri, $ordre, $filtres, $nbParPage) 
         <input type="date" name="du" aria-label="Du" title="Du" value="<?= htmlspecialchars($filtres['du']) ?>">
         <input type="date" name="au" aria-label="Au" title="Au" value="<?= htmlspecialchars($filtres['au']) ?>">
 
+        <select name="retard" aria-label="Filtrer par retard">
+            <option value="">Toutes les commandes</option>
+            <option value="1" <?= $filtres['retard'] === '1' ? 'selected' : '' ?>>En retard (validées depuis plus de <?= \app\models\OrderModel::DELAI_RETARD_JOURS ?> jours)</option>
+        </select>
+
         <select name="nb_par_page" aria-label="Commandes par page">
             <option value="5" <?= $nbParPage == 5 ? 'selected' : '' ?>>5</option>
             <option value="10" <?= $nbParPage == 10 ? 'selected' : '' ?>>10</option>
