@@ -39,13 +39,13 @@
 | 1 | Produits et catégories | Terminé | 08/12/2026 |
 | 2 | Commandes et lignes de commande | Terminé | 08/12/2026 |
 | 3 | Tri, recherche et filtres | Terminé | 11/12/2026 |
-| 4 | Formulaires complets | À faire | … |
+| 4 | Formulaires complets | Terminé | 11/12/2026 |
 | 5 | Suppression logique et suppression définitive | Terminé | 08/12/2026 |
 | 6 | Tableau de bord | Terminé | 11/12/2026 |
 | 7 | Profil et paramètres | Terminé | 11/12/2026 |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 8 | Navigation et retours à l'utilisateur | Terminé | 11/12/2026 |
+| 9 | Design finalisé | Terminé | 11/12/2026 |
+| 10 | Jalon final et démonstration | Terminé | 11/12/2026 |
 
 ---
 
@@ -282,6 +282,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 8/12/26 | 2h30 | Developement,Avancement,Base de donnes | yableau de bord,profil utilisateurs,design finalisés | … |
+| 11/12/26 | 2h | Tableau de bord,profil utilisateurs,design finalisés | … | … |
 
 ---
 
@@ -289,17 +290,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 3910) | Liste des produits avec leur catégorie, création et modification d'un produit ; création d'une commande à plusieurs lignes (prix unitaire copié, total recalculé) ; liste des commandes avec tri, filtres et pagination ; intégration du design |
+| Membre 1 (ETU 3910) | Liste des produits avec leur catégorie, création et modification d'un produit ; création d'une commande à plusieurs lignes (prix unitaire copié, total recalculé) ; liste des commandes avec tri, filtres et pagination ; intégration du design; Tableau de Bord; Formulaires |
 | Membre 2 (ETU 3903) | Détail d'un produit et d'une commande ; droits par rôle (création de produit réservée au gestionnaire, un utilisateur ne voit que ses propres commandes) ; statuts des commandes et changements de statut, annulation par le gestionnaire ; suppression logique d'un produit avec confirmation ; messages de succès et d'erreur, pages 403/404/500 |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Bon déroulement lors des commits, pas de conflits
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** 
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Créations et gestions  de Tokens CSRF.
 
 **Points à reprendre avec l'enseignant :** …
