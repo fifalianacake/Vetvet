@@ -136,9 +136,10 @@ Démonstration : s'inscrire, ouvrir « Clients » (refusé), puis ouvrir le lien
 php tests/ProfilTest.php
 php tests/MotDePasseOublieTest.php
 php tests/VerificationEmailTest.php
+php tests/SecuriteTest.php
 ```
 
-Chaque test crée une base temporaire à partir de `schema.sql` et `seed.sql`, lance le serveur PHP dessus, puis envoie de vraies requêtes. `ProfilTest` vérifie que le rôle ne peut pas être modifié depuis le profil (`role` et `id_role` refusés), que le nom et l'e-mail se modifient, et que le changement de mot de passe exige l'ancien. `MotDePasseOublieTest` vérifie le mot de passe oublié : même message que le compte existe ou non, jeton haché, expiration, usage unique, limites, et réinitialisation par l'administrateur. `VerificationEmailTest` vérifie la vérification d'adresse : lien à l'inscription, pages bloquées avant vérification, renvoi et limite, confirmation par bouton, et changement d'adresse (l'ancienne reste valable jusqu'à la confirmation). `base.db` et `app/log/mails.log` ne sont pas modifiés. L'extension PHP `curl` est nécessaire.
+Chaque test crée une base temporaire à partir de `schema.sql` et `seed.sql`, lance le serveur PHP dessus, puis envoie de vraies requêtes. `ProfilTest` vérifie que le rôle ne peut pas être modifié depuis le profil (`role` et `id_role` refusés), que le nom et l'e-mail se modifient, et que le changement de mot de passe exige l'ancien. `MotDePasseOublieTest` vérifie le mot de passe oublié : même message que le compte existe ou non, jeton haché, expiration, usage unique, limites, et réinitialisation par l'administrateur. `SecuriteTest` reprend les tests de sécurité de l'étape 5 du niveau 3 (jeton expiré ou déjà utilisé, adresse inconnue, limites, journal et statuts interdits aux non-autorisés, CSRF, blocage de connexion). `VerificationEmailTest` vérifie la vérification d'adresse : lien à l'inscription, pages bloquées avant vérification, renvoi et limite, confirmation par bouton, et changement d'adresse (l'ancienne reste valable jusqu'à la confirmation). `base.db` et `app/log/mails.log` ne sont pas modifiés. L'extension PHP `curl` est nécessaire.
 
 ## Scénario de démonstration
 

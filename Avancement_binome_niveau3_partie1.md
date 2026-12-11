@@ -40,7 +40,7 @@
 | 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
 | 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
 | 4 | Historique des changements de statut des commandes | Terminé | 11/12/2026 |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
+| 5 | Tests de sécurité de la partie 1 | Terminé | 11/12/2026 |
 | 6 | Jalon de la partie 1 | À faire | … |
 
 ---
@@ -75,12 +75,12 @@ Pour la même raison, une nouvelle demande annule les liens précédents : un se
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | … |
-| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026 | … |
-| Renvoi possible du lien | [x] | 11/12/2026 | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | 3903 |
+| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026 | 3903 |
+| Renvoi possible du lien | [x] | 11/12/2026 | 3903 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | 3903 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | 3903 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | 3903 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
@@ -139,23 +139,33 @@ Les comptes de démonstration et ceux qui existaient avant cette étape sont con
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | Page 403 |
-| Changement de statut non autorisé par un utilisateur | Refus | Impossible de modifier pour l'utilisateur |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Page « Lien invalide » (400) : « Ce lien de réinitialisation est expiré, a déjà servi ou a été remplacé par une demande plus récente », avec un bouton « Demander un nouveau lien ». Le formulaire envoyé avec ce lien est refusé aussi (400) et l'ancien mot de passe marche toujours. |
+| Jeton de réinitialisation déjà utilisé | Refusé | Première utilisation : mot de passe changé. Deuxième ouverture du lien : 400. Deuxième envoi du formulaire : 400, le mot de passe reste celui choisi la première fois. |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Même réponse (303 vers `/login`, corps identique) et même message : « Si un compte correspond à cette adresse, un lien de réinitialisation vient d'y être envoyé ». Seule l'adresse connue reçoit un e-mail. |
+| Plusieurs demandes rapprochées | Limite appliquée | Par adresse : 5 demandes en une heure, 3 e-mails envoyés seulement, sans changer le message affiché (ne révèle pas que le compte existe). Par navigateur : la 6e demande en 15 minutes est refusée (429, « Trop de demandes depuis ce navigateur »). |
+| Accès au journal avec un compte non administrateur | Refus (403) | Utilisateur et gestionnaire : page 403 « Accès refusé », aucune ligne du journal affichée (même avec `?action=login_echec` dans l'adresse). Sans être connecté : renvoi vers `/login`. Administrateur : 200. |
+| Changement de statut non autorisé par un utilisateur | Refus | Aucun bouton de statut sur sa propre commande. `POST /factures/21/statut` forgé : 403, statut inchangé et aucune ligne ajoutée à l'historique. Un gestionnaire qui tente une transition interdite (Livrée → Brouillon) est refusé avec le message « Ce changement de statut n'est pas possible ». |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :**
+
+Tous les tests du tableau et ceux-ci sont automatisés dans `tests/SecuriteTest.php` (32 vérifications, base jetable) :
+
+- **CSRF :** un changement de rôle envoyé sans jeton, même par l'administrateur, est refusé (403), comme avec un jeton inventé. Avec un vrai jeton, le même changement passe.
+- **Droits :** un utilisateur qui ouvre la commande d'un autre (`/factures/2`) reçoit 403. `/admin/comptes` aussi. S'attribuer le rôle Administrateur (`POST /admin/comptes/4/role`) : 403, rôle inchangé.
+- **Connexion :** au 5e échec, blocage de 2 minutes (429). Pendant le blocage, même le bon mot de passe est refusé.
+- **Fuite du jeton :** la page de réinitialisation envoie `Referrer-Policy: no-referrer` et `Cache-Control: no-store`.
+- **Données sensibles :** le journal ne contient ni mot de passe, ni haché, ni jeton. La table `PasswordReset` ne contient que des empreintes SHA-256, jamais le jeton en clair.
+
+Tests complémentaires : `tests/MotDePasseOublieTest.php`, `tests/VerificationEmailTest.php` et `tests/ProfilTest.php` (rôle impossible à modifier depuis le profil).
 
 ---
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
 **Adresse du dernier commit : …**
 
@@ -169,6 +179,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | 3 | Claude | Je lui ai demandé de modifier seed.php, schema.sql, et seed.sql (Audit) | Table créée | … |
 | 4 | Claude | Je lui ai demandé de modifier seed.php, schema.sql, et seed.sql (Historique) | Table créée | … |
+| 1 | Claude | Je lui ai demandé de modifier seed.php, schema.sql, et seed.sql (PasswordReset) | Table créée | … |
+| 2 | Claude | Je lui ai demandé de modifier seed.php, schema.sql, et seed.sql (EmailVerification) | Table créée | … |
 
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
