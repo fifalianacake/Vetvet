@@ -62,6 +62,14 @@ if ($manquantes !== []) {
 	echo 'Table(s) créée(s) : ' . implode(', ', $manquantes) . ".\n";
 }
 
+// Le lien Customer.user_id (compte = client) n'existe plus : le client se choisit à la commande
+$colonnes = $db->query('PRAGMA table_info("Customer")')->fetchAll(PDO::FETCH_COLUMN, 1);
+if (in_array('user_id', $colonnes, true)) {
+	$db->exec('DROP INDEX IF EXISTS uq_customer_user');
+	$db->exec('ALTER TABLE "Customer" DROP COLUMN user_id');
+	echo "Colonne Customer.user_id supprimée.\n";
+}
+
 // Colonne Product.stock, ajoutée après les premières bases
 $colonnes = $db->query('PRAGMA table_info("Product")')->fetchAll(PDO::FETCH_COLUMN, 1);
 if (!in_array('stock', $colonnes, true)) {

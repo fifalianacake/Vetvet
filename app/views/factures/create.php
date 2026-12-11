@@ -12,11 +12,18 @@ $lignes = $anciens['lignes'];
     <?php } ?>
 
     <form action="/factures/new" method="POST" novalidate> <?= \app\utils\Csrf::champ() ?>
-        <!-- le client est celui du compte connecté : il n'est pas envoyé par le formulaire -->
-        <dl>
-            <dt>Client</dt>
-            <dd><?= htmlspecialchars($client['nom']) ?></dd>
-        </dl>
+        <div class="champ">
+            <label for="customer_id">Client</label>
+            <select id="customer_id" name="customer_id" required <?= isset($erreurs['customer_id']) ? 'aria-invalid="true" aria-describedby="erreur-customer_id"' : '' ?>>
+                <option value="">Choisir un client</option>
+                <?php foreach ($clients as $c) { ?>
+                    <option value="<?= (int) $c['id'] ?>" <?= (string) $c['id'] === $anciens['customer_id'] ? 'selected' : '' ?>><?= htmlspecialchars($c['nom']) ?></option>
+                <?php } ?>
+            </select>
+            <?php if (isset($erreurs['customer_id'])) { ?>
+                <p class="erreur-champ" id="erreur-customer_id"><?= htmlspecialchars($erreurs['customer_id']) ?> <i class="bi bi-info-circle-fill" aria-hidden="true"></i></p>
+            <?php } ?>
+        </div>
 
         <h2>Produits</h2>
         <p class="aide">Le prix enregistré pour chaque ligne est le prix unitaire actuel du produit au moment de l'enregistrement. Les lignes laissées vides sont ignorées.</p>

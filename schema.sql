@@ -31,8 +31,6 @@ CREATE TABLE "Customer" (
         email IS NULL
         OR (length(email) <= 150)
     ),
-    -- compte avec lequel le client se connecte pour passer ses commandes (NULL : pas de compte)
-    user_id INTEGER REFERENCES "User" (id) ON UPDATE CASCADE,
     deleted_at TEXT DEFAULT NULL
 );
 
@@ -82,8 +80,6 @@ CREATE TABLE "OrderLine" (
 CREATE UNIQUE INDEX uq_role_libelle      ON "Role"(libelle)                 WHERE deleted_at IS NULL;
 CREATE UNIQUE INDEX uq_user_email        ON "User"(email)                   WHERE deleted_at IS NULL;
 CREATE UNIQUE INDEX uq_customer_email    ON "Customer"(email)               WHERE deleted_at IS NULL;
--- un compte ne correspond qu'à un seul client actif
-CREATE UNIQUE INDEX uq_customer_user     ON "Customer"(user_id)             WHERE user_id IS NOT NULL AND deleted_at IS NULL;
 CREATE UNIQUE INDEX uq_category_libelle  ON "Category"(libelle)             WHERE deleted_at IS NULL;
 CREATE UNIQUE INDEX uq_orderline_produit ON "OrderLine"(order_id, product_id) WHERE deleted_at IS NULL;
 

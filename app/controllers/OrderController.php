@@ -71,34 +71,15 @@ class OrderController
         ]);
     }
 
-    // Le client qui commande est celui relié au compte connecté (Customer.user_id), jamais une valeur du formulaire
-    private function clientConnecte()
-    {
-        $client = (new CustomerModel(Flight::db()))->findByUser($this->app->get('user')['id']);
-        if ($client === null) {
-            Flash::erreur('Votre compte n’est relié à aucune fiche client : vous ne pouvez pas passer de commande.');
-            $this->app->redirect('/factures');
-        }
-        return $client;
-    }
-
     public function showCreate()
     {
-        $client = $this->clientConnecte();
-        if ($client === null) {
-            return;
-        }
-        $this->formulaire($client, ['lignes' => $this->lignesVides(3)], []);
+        $this->formulaire(['lignes' => $this->lignesVides(3), 'customer_id' => ''], []);
     }
 
     public function create()
     {
-        $client = $this->clientConnecte();
-        if ($client === null) {
-            return;
-        }
-        $customerId = (string) $client['id'];
         $data = $this->app->request()->data;
+        $customerId = trim((string) $data->customer_id);
 
         // Lignes envoyées : lignes[i][product_id], lignes[i][qty]
         $lignes = [];
@@ -117,7 +98,7 @@ class OrderController
             if (count($lignes) < OrderModel::MAX_LIGNES) {
                 $lignes = array_merge($lignes, $this->lignesVides(1));
             }
-            $this->formulaire($client, ['lignes' => $lignes], []);
+            $this->formulaire(['lignes' => $lignes, 'customer_id' => $customerId], []);
             return;
         }
 
@@ -125,7 +106,7 @@ class OrderController
         $erreurs = $model->valider($customerId, $lignes);
         if (count($erreurs) > 0) {
             $this->app->response()->status(422);
-            $this->formulaire($client, ['lignes' => $lignes], $erreurs);
+            $this->formulaire(['lignes' => $lignes, 'customer_id' => $customerId], $erreurs);
             return;
         }
 
@@ -134,7 +115,7 @@ class OrderController
         } catch (\Throwable $e) {
             Journal::erreur($e);
             Flash::erreur('La commande n’a pas pu être enregistrée. Vérifiez les produits et réessayez.');
-            $this->formulaire($client, ['lignes' => $lignes], []);
+            $this->formulaire(['lignes' => $lignes, 'customer_id' => $customerId], []);
             return;
         }
 
@@ -147,10 +128,10 @@ class OrderController
         return array_fill(0, $nombre, ['product_id' => '', 'qty' => '']);
     }
 
-    private function formulaire($client, $anciens, $erreurs)
+    private function formulaire($anciens, $erreurs)
     {
         $this->app->render('factures/create', [
-            'client' => $client,
+            'clients' => (new CustomerModel(Flight::db()))->listActifs(),
             'produits' => (new ProductModel(Flight::db()))->listActifs(),
             'anciens' => $anciens,
             'erreurs' => $erreurs,
