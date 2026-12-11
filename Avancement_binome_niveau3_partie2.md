@@ -95,7 +95,7 @@ FROM "Product" p
 WHERE p.deleted_at IS NULL
   AND p.stock IS NOT NULL
   AND p.stock <= 5;
-
+```
 ---
 
 ## Étape 3 : Préférences de l'utilisateur
@@ -150,19 +150,19 @@ WHERE p.deleted_at IS NULL
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
 - [x] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Note de recherche complète, sources incluses
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
+- [x] Vérifier une adresse e-mail à l'inscription
+- [x] Changer le statut d'une commande et consulter son historique
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
+- [x] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
 - [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
+- [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
 - [ ] Simuler une perte de connexion pendant un envoi de formulaire
 
 **Adresse du dernier commit : …**
@@ -193,7 +193,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/2026 | 1h30 | Corbeille, Alertes | Préferences, Perte de connexion | … |
 
 ---
 
@@ -201,19 +201,30 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Alertes |
+| Membre 2 (ETU 2) | Corbeille |
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** …
+**Points réussis :** 
+- Contrôle d'accès par rôle (Utilisateur, Gestionnaire, Administrateur) appliqué dans les routes et dans les requêtes : un Utilisateur ne voit que ses propres commandes, et un accès interdit renvoie une page 403.
+- Sécurité des formulaires : jeton CSRF à usage unique sur chaque POST, blocage temporaire après des connexions échouées, mots de passe hachés, jetons de réinitialisation et de vérification stockés hachés.
+- Traçabilité : journal des actions sensibles (connexions échouées, suppressions, changements de rôle, restaurations) avec écran administrateur, et historique des changements de statut d'une commande.
+- Cohérence des données : suppression logique avec corbeille, stock engagé à la validation et remis si la commande est annulée, prix copié dans chaque ligne de commande pour que les anciennes factures ne changent pas.
+- Tableau de bord : indicateurs et graphique en barres calculés côté base, et alertes (stock bas, commandes en retard) avec texte, icône et lien vers la liste filtrée.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** 
+- Décider des règles métier à l'écrit : ce qu'est une commande en retard, qui peut changer un statut, ce qu'on peut supprimer définitivement.
+- Rendre l'affichage correct sur mobile (tableaux larges, menu, formulaires).
+
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
 
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** 
+- Au niveau 1, pas trop besoin de l'aide de l'IA car ce sont des notions fondamentales en web.
+- De même pour le niveau 2, juste de l'aide pour l'intégration du design system qu'on a choisi
+- Au niveau 3, ces fonctionnalités sont des fonctionnalités qu'on a jamais fait en classe, il a donc fallut plus d'aide de l'IA comme pour l'Audit, les mails et la corbeille.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Les préférences utilisateurs

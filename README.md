@@ -153,6 +153,15 @@ Règles appliquées :
 
 Démonstration : s'inscrire, ouvrir « Clients » (refusé), puis ouvrir le lien qui se trouve à la fin de `app/log/mails.log` et cliquer sur « Confirmer l'adresse ».
 
+## Fonctionnalités non terminées
+
+Ce qui n'est pas encore fait (état de `Avancement_binome_niveau3_partie2.md`) :
+
+- **Préférences de l'utilisateur** : pas de table `UserPreference`, pas de choix de la langue (l'interface est uniquement en français), pas d'activation ni de désactivation des notifications. Les préférences ne sont donc pas enregistrées côté serveur et ne peuvent pas être retrouvées depuis un autre navigateur.
+- **Perte de connexion** : pas de message dédié quand une requête échoue faute de réseau, pas de conservation de la saisie, pas de bouton « Réessayer », pas de détection de l'état en ligne ou hors ligne, et pas de protection contre un doublon à un nouvel essai. Les formulaires désactivent seulement leur bouton d'envoi après un clic, et le jeton CSRF à usage unique refuse un renvoi.
+- **Vérifications** : relecture des parcours principaux sur téléphone et sur ordinateur, test du parcours « prendre une commande » auprès d'une personne extérieure au binôme, tests automatisés sur les parcours critiques (optionnels). Pas de test automatisé pour les alertes du tableau de bord, la liste des clients au choix dans la commande, le stock ni l'historique des statuts.
+- **Livrables** : note de recherche (sources incluses) et relecture finale du `README`, de `schema.sql` et de `seed.sql`.
+
 ## Tests
 
 ```bash
