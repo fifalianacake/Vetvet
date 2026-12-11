@@ -198,7 +198,7 @@ ORDER BY cle;
 - [x] Aucun champ « rôle » accepté dans une requête de profil
 - [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** Le role n'est pas modifiable
 
 ---
 
