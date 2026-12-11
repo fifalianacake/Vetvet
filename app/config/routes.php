@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\CustomerController;
+use app\controllers\AuditController;
 use app\controllers\DashboardController;
 use app\controllers\OrderController;
 use app\controllers\ProductController;
@@ -107,6 +108,7 @@ $router->group('', function (Router $router) use ($app) {
 
 		// Administrateur : comptes et rôles, corbeille, suppression définitive
 		$router->group('/admin', function (Router $router) {
+			$router->get('/journal', [AuditController::class, 'journal']);
 		}, [new RoleMiddleware($app, RoleMiddleware::ADMIN)]);
 
 	}, [AuthMiddleware::class]);

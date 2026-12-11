@@ -102,7 +102,11 @@
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| Connexion échouées | Pour voir les tentatives suspectes
+| Suppressions | Pour voir si des suppressions sont anormales, par exemple un employé qui suppressions qu'il n'est pas censé faire |
+| Changements de rôles | Pour voir les tentatives suspectes
+
+ |
 
 ---
 

@@ -7,6 +7,8 @@ $filAriane = $filAriane ?? [];
 $chemin = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $peutGerer = !empty($user) && in_array($user['role'], RoleMiddleware::GESTION, true);
 
+$estAdmin = !empty($user) && in_array($user['role'], RoleMiddleware::ADMIN, true);
+
 $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"' : '';
 ?>
 <!DOCTYPE html>
@@ -42,6 +44,9 @@ $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"
 			<a href="/clients"<?= $actif(str_starts_with($chemin, '/clients') && $chemin !== '/clients/create') ?>><i class="bi bi-people"></i> Clients</a>
 			<a href="/produits"<?= $actif(str_starts_with($chemin, '/produits') || str_starts_with($chemin, '/product')) ?>><i class="bi bi-box-seam"></i> Produits</a>
 			<a href="/factures"<?= $actif(str_starts_with($chemin, '/factures')) ?>><i class="bi bi-receipt"></i> Commandes</a>
+			<?php if ($estAdmin) { ?>
+				<a href="/admin/journal"<?= $actif($chemin === '/admin/journal') ?>><i class="bi bi-journal-text"></i> Journal</a>
+			<?php } ?>
 			<?php if ($peutGerer) { ?>
 				<a href="/dashboard"<?= $actif($chemin === '/dashboard') ?>><i class="bi bi-bar-chart-line"></i> Tableau de bord</a>
 				<a href="/clients/create"<?= $actif($chemin === '/clients/create') ?>><i class="bi bi-person-plus"></i> Nouveau client</a>

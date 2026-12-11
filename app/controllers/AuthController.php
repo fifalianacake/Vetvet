@@ -6,6 +6,7 @@ namespace app\controllers;
 
 use app\models\CustomerModel;
 use app\models\UserModel;
+use app\utils\Audit;
 use app\utils\Flash;
 use flight\Engine;
 use PDOException;
@@ -114,8 +115,10 @@ class AuthController
 		$valide = password_verify($motDePasse, $user['mot_de_passe'] ?? self::HACHE_FACTICE);
 
 		if ($user === null || !$valide) {
+			Audit::enregistrer('login_echec', $user === null ? null : (int) $user['id'], $email);
 			$attente = $this->compterEchec();
 			if ($attente > 0) {
+				Audit::enregistrer('login_blocage', $user === null ? null : (int) $user['id'], $email, 'durée ' . $attente . ' s');
 				$this->echecConnexion($this->messageBlocage($attente), 429, $email);
 			} else {
 				$this->echecConnexion(self::ERREUR_CONNEXION, 401, $email);

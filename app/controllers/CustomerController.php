@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\CustomerModel;
 use app\middlewares\RoleMiddleware;
+use app\utils\Audit;
 use app\utils\Flash;
 use app\utils\Journal;
 use PDOException;
@@ -189,7 +190,10 @@ class CustomerController
                 return;
             }
 
-            $model->supprimer($id);
+            if ($model->supprimer($id)) {
+                Audit::enregistrer('client_suppression', (int) $this->app->get('user')['id'], null,
+                    'client n° ' . (int) $id . ' (' . $client['nom'] . ')');
+            }
         } catch (PDOException $e) {
             Journal::erreur($e);
             Flash::erreur('Le client n’a pas pu être supprimé. Réessayez dans un instant.');

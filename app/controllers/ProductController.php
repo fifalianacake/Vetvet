@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\ProductModel;
 use app\models\CategoryModel;
 use app\middlewares\RoleMiddleware;
+use app\utils\Audit;
 use app\utils\Flash;
 use app\utils\Journal;
 use PDOException;
@@ -205,7 +206,10 @@ class ProductController
                 return;
             }
 
-            $model->supprimer($id);
+            if ($model->supprimer($id)) {
+                Audit::enregistrer('produit_suppression', (int) $this->app->get('user')['id'], null,
+                    'produit n° ' . (int) $id . ' (' . $produit['libelle'] . ')');
+            }
         } catch (PDOException $e) {
             Journal::erreur($e);
             Flash::erreur('Le produit n’a pas pu être supprimé. Réessayez dans un instant.');

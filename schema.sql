@@ -89,3 +89,19 @@ CREATE INDEX idx_order_customer    ON "Order"(customer_id);
 CREATE INDEX idx_order_user        ON "Order"(user_id);
 CREATE INDEX idx_orderline_order   ON "OrderLine"(order_id);
 CREATE INDEX idx_orderline_product ON "OrderLine"(product_id);
+
+-- === AuditLog : journal des actions sensibles (seed.php exécute cette partie sur une base déjà créée) ===
+-- Jamais de mot de passe, de jeton ni d'identifiant de session dans cette table.
+CREATE TABLE IF NOT EXISTS "AuditLog" (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    "date" TEXT NOT NULL,
+    action TEXT NOT NULL CHECK (length(action) BETWEEN 1 AND 50),
+    -- compte qui fait l'action (connexion échouée : compte visé ; NULL : e-mail inconnu)
+    user_id INTEGER REFERENCES "User" (id) ON UPDATE CASCADE,
+    email TEXT CHECK (email IS NULL OR length(email) <= 150),
+    details TEXT CHECK (details IS NULL OR length(details) <= 255)
+);
+
+CREATE INDEX IF NOT EXISTS idx_auditlog_date   ON "AuditLog"("date");
+CREATE INDEX IF NOT EXISTS idx_auditlog_action ON "AuditLog"(action);
+CREATE INDEX IF NOT EXISTS idx_auditlog_user   ON "AuditLog"(user_id);
