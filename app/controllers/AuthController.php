@@ -171,7 +171,7 @@ class AuthController
 	{
 		$config = $this->app->get('auth');
 		$max = (int) ($config['max_echecs'] ?? 5);
-		$duree = (int) ($config['duree_blocage'] ?? 900);
+		$duree = (int) ($config['duree_blocage'] ?? 120);
 
 		$_SESSION['login_echecs'] = (int) ($_SESSION['login_echecs'] ?? 0) + 1;
 		if ($_SESSION['login_echecs'] < $max) {

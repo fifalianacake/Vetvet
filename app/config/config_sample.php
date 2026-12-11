@@ -94,7 +94,7 @@ return [
 	 **************************************/
 	'auth' => [
 		'max_echecs'     => 5,       // Nombre d'échecs de connexion avant blocage
-		'duree_blocage'  => 15 * 60, // Durée du blocage, en secondes
+		'duree_blocage'  => 2 * 60,  // Durée du blocage, en secondes
 		'cookie_secure'  => false,   // Mettre true en production (HTTPS uniquement)
 	],
 
