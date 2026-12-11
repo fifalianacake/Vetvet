@@ -32,8 +32,8 @@ $lienTri = function ($colonne, $label) use ($tri, $ordre, $filtres, $nbParPage) 
             <option value="10" <?= $nbParPage == 10 ? 'selected' : '' ?>>10</option>
             <option value="20" <?= $nbParPage == 20 ? 'selected' : '' ?>>20</option>
         </select>
-        <button type="submit" class="bouton">Valider</button>
-        <a class="bouton bouton-discret" href="/factures"><i class="bi bi-x-circle"></i> Reinitialiser</a>
+        <!-- <button type="submit" class="bouton">Valider</button>
+        <a class="bouton bouton-discret" href="/factures"><i class="bi bi-x-circle"></i> Reinitialiser</a> -->
     </form>
 
     <?php if ($totalCommandes > 0) { ?>

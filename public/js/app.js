@@ -47,3 +47,42 @@ document.addEventListener('DOMContentLoaded', function () {
 	affichage.closest('.total-commande').hidden = false;
 	mettreAJour(); // lignes déjà remplies (réaffichage après « Ajouter une ligne » ou erreur)
 });
+
+document.addEventListener('DOMContentLoaded', function () {
+	var DELAI = 400;
+	var CLE = 'filtre-focus';
+
+	var nomChamp = sessionStorage.getItem(CLE);
+	if (nomChamp) {
+		sessionStorage.removeItem(CLE);
+		var champ = document.querySelector('form.filtres input[name="' + nomChamp + '"]');
+		if (champ) {
+			champ.focus();
+			champ.setSelectionRange(champ.value.length, champ.value.length);
+		}
+	}
+
+	document.querySelectorAll('form.filtres').forEach(function (formulaire) {
+		var minuteur = null;
+
+		formulaire.addEventListener('input', function (event) {
+			var champ = event.target;
+			if (champ.type !== 'text') {
+				return;
+			}
+			clearTimeout(minuteur);
+			minuteur = setTimeout(function () {
+				sessionStorage.setItem(CLE, champ.name);
+				formulaire.requestSubmit();
+			}, DELAI);
+		});
+
+		formulaire.addEventListener('change', function (event) {
+			if (event.target.type === 'text') {
+				return;
+			}
+			clearTimeout(minuteur);
+			formulaire.requestSubmit();
+		});
+	});
+});

@@ -105,7 +105,7 @@ Chaque facture enregistre le compte qui l'a créée (`Order.user_id`). Tests fai
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 08/12/2026 | 3910 |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
+| Recherche textuelle avec délai de déclenchement | [x] | 11/12/2026 | 3910 |
 | Filtres (statut, date, catégorie) | [x] | 08/12/2026 | 3910 |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 08/12/2026 | 3910 |
 | Message clair quand aucun résultat ne correspond | [x] | 08/12/2026 | 3910 |
