@@ -23,6 +23,7 @@ $attrErreur = function (array $liste, string $champ): string {
 	<?php } ?>
 
 	<form method="post" action="/profil" novalidate>
+		<?= \app\utils\Csrf::champ() ?>
 		<label for="nom">Nom</label>
 		<input type="text" id="nom" name="nom" maxlength="100" required
 			autocomplete="name" value="<?= htmlspecialchars($anciens['nom'] ?? '') ?>"<?= $attrErreur($erreurs, 'nom') ?>>
@@ -49,6 +50,7 @@ $attrErreur = function (array $liste, string $champ): string {
 	<?php } ?>
 
 	<form method="post" action="/profil/mot-de-passe" novalidate>
+		<?= \app\utils\Csrf::champ() ?>
 		<label for="ancien_mot_de_passe">Mot de passe actuel</label>
 		<input type="password" id="ancien_mot_de_passe" name="ancien_mot_de_passe" required
 			autocomplete="current-password"<?= $attrErreur($erreursMdp, 'ancien_mot_de_passe') ?>>

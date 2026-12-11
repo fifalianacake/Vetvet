@@ -60,6 +60,8 @@ $router->group('', function (Router $router) use ($app) {
 			$app->render('layout', ['titre' => 'Accueil', 'user' => $user]);
 		});
 
+		// Profil : chacun modifie son nom, son e-mail et son mot de passe (jamais son rôle)
+		$router->get('/profil', [ProfilController::class, 'show']);
 		$router->post('/profil', [ProfilController::class, 'modifier']);
 		$router->post('/profil/mot-de-passe', [ProfilController::class, 'changerMotDePasse']);
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\UserModel;
+use app\utils\Csrf;
 use app\utils\Flash;
 use flight\Engine;
 use PDOException;
@@ -110,7 +111,8 @@ class ProfilController
 	{
 		$requete = $this->app->request();
 		$recus = array_merge(array_keys($requete->data->getData()), array_keys($requete->query->getData()));
-		$inattendus = array_diff($recus, $autorises);
+		// Le jeton CSRF est déjà vérifié par CsrfMiddleware
+		$inattendus = array_diff($recus, [...$autorises, Csrf::CHAMP]);
 		if ($inattendus === []) {
 			return;
 		}

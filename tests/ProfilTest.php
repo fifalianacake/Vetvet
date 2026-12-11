@@ -40,7 +40,7 @@ for ($i = 0; $i < 50 && @fsockopen('127.0.0.1', $port) === false; $i++) {
 }
 
 $cookies = tempnam(sys_get_temp_dir(), 'vetvet_cookies_');
-$requete = function (string $methode, string $chemin, array $champs = []) use ($url, $cookies): int {
+$envoyer = function (string $methode, string $chemin, array $champs = []) use ($url, $cookies): array {
 	$ch = curl_init($url . $chemin);
 	curl_setopt_array($ch, [
 		CURLOPT_RETURNTRANSFER => true,
@@ -52,10 +52,23 @@ $requete = function (string $methode, string $chemin, array $champs = []) use ($
 		curl_setopt($ch, CURLOPT_POST, true);
 		curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($champs));
 	}
-	curl_exec($ch);
+	$corps = (string) curl_exec($ch);
 	$statut = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
 	curl_close($ch);
-	return $statut;
+	return [$statut, $corps];
+};
+
+// Comme un navigateur : avant chaque POST, on affiche la page du formulaire pour récupérer
+// un jeton CSRF (/profil une fois connecté, sinon la page visée : /login, /register)
+$requete = function (string $methode, string $chemin, array $champs = []) use ($envoyer): int {
+	if ($methode === 'POST') {
+		$page = preg_match('#^/(profil|logout)#', $chemin) ? '/profil' : parse_url($chemin, PHP_URL_PATH);
+		[, $html] = $envoyer('GET', $page);
+		if (preg_match('/name="_jeton" value="([0-9a-f]+)"/', $html, $m)) {
+			$champs['_jeton'] = $m[1];
+		}
+	}
+	return $envoyer($methode, $chemin, $champs)[0];
 };
 
 $echecs = 0;
