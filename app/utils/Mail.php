@@ -14,6 +14,13 @@ class Mail
 		return getenv('VETVET_MAILS') ?: __DIR__ . '/../log/mails.log';
 	}
 
+	
+	public static function lien(string $chemin): string
+	{
+		$base = rtrim((string) (\Flight::get('url_application') ?: 'http://localhost:8000'), '/');
+		return $base . $chemin;
+	}
+
 	public static function envoyer(string $destinataire, string $sujet, string $texte): void
 	{
 		$message = sprintf(

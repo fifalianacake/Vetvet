@@ -9,7 +9,9 @@ use app\controllers\ProductController;
 use app\controllers\ProfilController;
 use app\controllers\AuthController;
 use app\controllers\MotDePasseController;
+use app\controllers\VerificationController;
 use app\middlewares\AuthMiddleware;
+use app\middlewares\EmailVerifieMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\middlewares\CsrfMiddleware;
@@ -60,6 +62,9 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/reinitialiser/@jeton:[0-9a-f]{64}', [MotDePasseController::class, 'showReinitialiser']);
 	$router->post('/reinitialiser/@jeton:[0-9a-f]{64}', [MotDePasseController::class, 'reinitialiser']);
 
+	$router->get('/verification/@jeton:[0-9a-f]{64}', [VerificationController::class, 'show']);
+	$router->post('/verification/@jeton:[0-9a-f]{64}', [VerificationController::class, 'confirmer']);
+
 	// Utilisateur, Gestionnaire, Administrateur
 	$router->group('', function (Router $router) use ($app) {
 
@@ -68,6 +73,8 @@ $router->group('', function (Router $router) use ($app) {
 			$app->render('home', ['user' => $user], 'contenu');
 			$app->render('layout', ['titre' => 'Accueil', 'user' => $user]);
 		});
+
+		$router->post('/verification/renvoyer', [VerificationController::class, 'renvoyer']);
 
 		// Profil : chacun modifie son nom, son e-mail et son mot de passe (jamais son rôle)
 		$router->get('/profil', [ProfilController::class, 'show']);
@@ -121,6 +128,6 @@ $router->group('', function (Router $router) use ($app) {
 			$router->post('/comptes/@id:[0-9]+/reinitialiser', [CompteController::class, 'reinitialiser']);
 		}, [new RoleMiddleware($app, RoleMiddleware::ADMIN)]);
 
-	}, [AuthMiddleware::class]);
+	}, [AuthMiddleware::class, EmailVerifieMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);

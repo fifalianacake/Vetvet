@@ -12,7 +12,9 @@ CREATE TABLE "User" (
     email TEXT NOT NULL CHECK (length(email) <= 150),
     mot_de_passe TEXT NOT NULL CHECK (length(mot_de_passe) <= 255),
     id_role INTEGER NOT NULL REFERENCES "Role" (id) ON UPDATE CASCADE,
-    deleted_at TEXT DEFAULT NULL
+    deleted_at TEXT DEFAULT NULL,
+    -- NULL tant que l'adresse n'a pas été confirmée par le lien envoyé (accès limité, voir EmailVerifieMiddleware)
+    email_verified_at TEXT DEFAULT NULL
 );
 
 -- Un e-mail ne sert qu'à un seul compte, même supprimé (enregistré en minuscules).
@@ -139,3 +141,19 @@ CREATE TABLE IF NOT EXISTS "PasswordReset" (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_passwordreset_token ON "PasswordReset"(token_hash);
 CREATE INDEX IF NOT EXISTS idx_passwordreset_user ON "PasswordReset"(user_id, created_at);
+
+-- EmailVerification (niveau 3) : liens de vérification d'adresse e-mail.
+-- email : l'adresse à vérifier. C'est celle du compte (inscription) ou la nouvelle adresse demandée
+-- dans le profil : "User".email garde l'ancienne tant que la nouvelle n'est pas confirmée.
+-- Comme pour PasswordReset : empreinte SHA-256 du jeton, un seul lien valable à la fois par compte.
+CREATE TABLE IF NOT EXISTS "EmailVerification" (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES "User" (id) ON UPDATE CASCADE,
+    email TEXT NOT NULL CHECK (length(email) <= 150),
+    token_hash TEXT NOT NULL CHECK (length(token_hash) = 64),
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    used_at TEXT DEFAULT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_emailverification_token ON "EmailVerification"(token_hash);
+CREATE INDEX IF NOT EXISTS idx_emailverification_user ON "EmailVerification"(user_id, created_at);

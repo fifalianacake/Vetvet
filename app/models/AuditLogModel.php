@@ -21,6 +21,8 @@ class AuditLogModel
         'role_changement' => 'Rôle modifié',
         'mdp_lien_admin' => 'Lien de réinitialisation envoyé par l\'administrateur',
         'mdp_reinitialise' => 'Mot de passe réinitialisé par lien',
+        'email_verifie' => 'Adresse e-mail vérifiée',
+        'email_change' => 'Adresse e-mail changée',
     ];
 
     public static function libelle(string $action): string

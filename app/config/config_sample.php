@@ -104,6 +104,10 @@ return [
 		'reinit_duree_admin'     => 24 * 60 * 60, // Validité d'un lien envoyé par l'administrateur, en secondes
 		'reinit_max_par_heure'   => 3,            // Demandes par adresse et par heure (au-delà : rien n'est envoyé)
 		'reinit_max_par_session' => 5,            // Demandes par navigateur sur 15 minutes
+
+		// Vérification de l'adresse e-mail
+		'verif_duree'         => 24 * 60 * 60, // Validité d'un lien de vérification, en secondes
+		'verif_max_par_heure' => 3,            // Liens par compte et par heure (renvois et changements d'adresse)
 	],
 
 	// Add more configuration sections below as needed

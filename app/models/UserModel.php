@@ -67,7 +67,7 @@ class UserModel
 	public function trouverActifParId(int $id): ?array
 	{
 		$stmt = $this->db->prepare(
-			'SELECT u.id, u.nom, u.email, u.id_role, r.libelle AS role
+			'SELECT u.id, u.nom, u.email, u.id_role, u.email_verified_at, r.libelle AS role
 			 FROM "User" u
 			 JOIN "Role" r ON r.id = u.id_role
 			 WHERE u.id = ? AND u.deleted_at IS NULL'
@@ -99,12 +99,27 @@ class UserModel
 		return $hache === false ? null : (string) $hache;
 	}
 
-	public function modifierProfil(int $id, string $nom, string $email): void
+
+	public function modifierNom(int $id, string $nom): void
+	{
+		$stmt = $this->db->prepare('UPDATE "User" SET nom = ? WHERE id = ? AND deleted_at IS NULL');
+		$stmt->execute([trim($nom), $id]);
+	}
+
+	public function marquerVerifie(int $id): void
 	{
 		$stmt = $this->db->prepare(
-			'UPDATE "User" SET nom = ?, email = ? WHERE id = ? AND deleted_at IS NULL'
+			"UPDATE \"User\" SET email_verified_at = datetime('now') WHERE id = ? AND email_verified_at IS NULL"
 		);
-		$stmt->execute([trim($nom), self::normaliserEmail($email), $id]);
+		$stmt->execute([$id]);
+	}
+
+	public function confirmerNouvelEmail(int $id, string $email): void
+	{
+		$stmt = $this->db->prepare(
+			"UPDATE \"User\" SET email = ?, email_verified_at = datetime('now') WHERE id = ? AND deleted_at IS NULL"
+		);
+		$stmt->execute([self::normaliserEmail($email), $id]);
 	}
 
 	public function idRole(string $libelle): ?int
