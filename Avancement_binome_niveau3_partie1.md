@@ -137,8 +137,8 @@
 | Jeton de réinitialisation déjà utilisé | Refusé | … |
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
 | Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Accès au journal avec un compte non administrateur | Refus (403) | Page 403 |
+| Changement de statut non autorisé par un utilisateur | Refus | Impossible de modifier pour l'utilisateur |
 
 **Autres tests réalisés :** …
 
