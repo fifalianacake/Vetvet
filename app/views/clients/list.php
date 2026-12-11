@@ -39,11 +39,26 @@
         <p class="resultats"><?= $totalClients ?> client<?= $totalClients > 1 ? 's' : '' ?> trouvé<?= $totalClients > 1 ? 's' : '' ?></p>
     <?php } ?>
     <?php if ($totalPages == 0) { ?>
-        <?php if (implode('', $filtres) === '') { ?>
-            <p>Aucun client pour le moment. Ajoutez votre premier propriétaire.</p>
-        <?php } else { ?>
-            <p>Aucun client ne correspond à votre recherche. <a href="/clients">Réinitialiser les filtres</a></p>
-        <?php } ?>
+        <?php if (implode('', $filtres) === '') {
+            $this->render('partials/liste-vide', [
+                'message'  => 'Aucun client pour le moment.',
+                'consigne' => $peutModifier
+                    ? 'Ajoutez votre premier propriétaire pour commencer.'
+                    : 'Les clients apparaîtront ici dès qu\'un gestionnaire les aura enregistrés.',
+                'actions'  => $peutModifier ? [['Nouveau client', '/clients/create', 'bi-person-plus']] : [],
+            ]);
+        } else {
+            $termes = implode(' · ', array_filter(array_map('trim', $filtres), 'strlen'));
+            $this->render('partials/liste-vide', [
+                'icone'    => 'bi-search',
+                'message'  => 'Aucun client ne correspond à « ' . $termes . ' ».',
+                'consigne' => 'Vérifiez l\'orthographe ou essayez avec moins de critères.',
+                'actions'  => array_merge(
+                    [['Réinitialiser les filtres', '/clients', 'bi-x-lg', true]],
+                    $peutModifier ? [['Nouveau client', '/clients/create', 'bi-person-plus']] : []
+                ),
+            ]);
+        } ?>
     <?php } else { ?>
     <table>
         <tr>

@@ -41,11 +41,29 @@ $lienTri = function ($colonne, $label) use ($tri, $ordre, $filtres, $nbParPage) 
     <?php } ?>
 
     <?php if ($totalCommandes == 0) { ?>
-        <?php if (implode('', $filtres) === '') { ?>
-            <p>Aucune commande pour le moment.</p>
-        <?php } else { ?>
-            <p>Aucune commande ne correspond à votre recherche. <a href="/factures">Réinitialiser les filtres</a></p>
-        <?php } ?>
+        <?php if (implode('', $filtres) === '') {
+            $this->render('partials/liste-vide', [
+                'message'  => 'Aucune commande pour le moment.',
+                'consigne' => $peutCreer
+                    ? 'Créez une commande pour un client : elle apparaîtra ici.'
+                    : 'Les commandes apparaîtront ici dès qu\'elles seront saisies.',
+                'actions'  => $peutCreer ? [['Nouvelle commande', '/factures/new', 'bi-plus-lg']] : [],
+            ]);
+        } else {
+            $criteres = [];
+            if (trim($filtres['client']) !== '') {
+                $criteres[] = 'client « ' . trim($filtres['client']) . ' »';
+            }
+            if ($filtres['du'] !== '' || $filtres['au'] !== '') {
+                $criteres[] = 'période choisie';
+            }
+            $this->render('partials/liste-vide', [
+                'icone'    => 'bi-search',
+                'message'  => 'Aucune commande ne correspond à vos critères (' . implode(', ', $criteres) . ').',
+                'consigne' => 'Élargissez la période ou vérifiez le nom du client.',
+                'actions'  => [['Réinitialiser les filtres', '/factures', 'bi-x-lg', true]],
+            ]);
+        } ?>
     <?php } else { ?>
     <table>
         <tr>

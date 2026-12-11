@@ -236,6 +236,40 @@ main form:not(.filtres) > .bouton { margin-top: var(--e-6); }
 .actions-ligne > a, .actions-ligne form { display: inline-block; margin: 0 var(--e-4) 0 0; }
 .lien-bas { margin-top: var(--e-6); }
 
+/* ---------- Liste vide (maquette 04) ---------- */
+.liste-vide {
+	margin: var(--e-6) auto;
+	padding: var(--e-6) var(--e-4);
+	max-width: 560px;
+	border: 1px dashed var(--bordure-champ);
+	border-radius: var(--rayon);
+	text-align: center;
+}
+.liste-vide > .bi { font-size: 32px; color: var(--texte-2); }
+.liste-vide-message { margin: var(--e-3) 0 var(--e-2); font-weight: 600; color: var(--texte); }
+.liste-vide-consigne { margin: 0; color: var(--texte-2); }
+.liste-vide .actions { justify-content: center; }
+
+/* ---------- Chargement ---------- */
+/* Bouton cliqué : roue qui tourne à la place de l'icône, texte « Envoi… » */
+.bouton.en-cours { cursor: progress; opacity: .85; }
+.bouton.en-cours > .bi { display: none; }
+.bouton.en-cours::before {
+	content: "";
+	width: 14px;
+	height: 14px;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: tourner .7s linear infinite;
+}
+@keyframes tourner { to { transform: rotate(360deg); } }
+/* Liste en cours de rechargement (filtres) : grisée, non cliquable */
+[aria-busy="true"] { opacity: .55; pointer-events: none; transition: opacity .15s; }
+@media (prefers-reduced-motion: reduce) {
+	.bouton.en-cours::before { animation-duration: 2s; }
+}
+
 /* ---------- Messages ---------- */
 .message {
 	display: flex;
