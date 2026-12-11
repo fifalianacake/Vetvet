@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 11/12/2026 |
-| 2 | Alertes du tableau de bord | À faire | … |
+| 2 | Alertes du tableau de bord | Terminé | 11/12/2026 |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
@@ -49,11 +49,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 11/12/2026 | … |
-| Restauration d'un élément | [x] | 11/12/2026 | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 11/12/2026 | … |
-| Restauration et suppression définitive écrites dans le journal | [x] | 11/12/2026 | … |
-| Règle appliquée aux données liées lors d'une restauration | [x] | 11/12/2026 | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 11/12/2026 | 3903 |
+| Restauration d'un élément | [x] | 11/12/2026 | 3903 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 11/12/2026 | 3903 |
+| Restauration et suppression définitive écrites dans le journal | [x] | 11/12/2026 | 3903 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 11/12/2026 | 3903 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
@@ -76,22 +76,25 @@ Non. La suppression définitive est irréversible : elle doit rester une décisi
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 11/12/2026 | 3910 |
+| Alerte de commandes en retard | [x] | 11/12/2026 | 3910 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 11/12/2026 | 3910 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 11/12/2026 | 3910 |
+| Calcul des alertes réalisé côté base de données | [x] | 11/12/2026 | 3910 |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : valeur fixe de 5 unités pour tous les produits (constante `ProductModel::SEUIL_STOCK_BAS`). Un produit est en stock bas quand son stock est suivi (non NULL) et inférieur ou égal à 5, rupture (0) comprise. Les produits sans stock suivi (services) et les produits supprimés sont exclus.
+- Critère d'une commande en retard : commande au statut « validée » depuis plus de 7 jours (constante `OrderModel::DELAI_RETARD_JOURS`), donc ni livrée ni annulée. La date de départ est celle de la validation, lue dans l'historique des statuts (`OrderStatusHistory`). À défaut, c'est la date de la commande.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
-```
+SELECT COUNT(*)
+FROM "Product" p
+WHERE p.deleted_at IS NULL
+  AND p.stock IS NOT NULL
+  AND p.stock <= 5;
 
 ---
 
@@ -133,11 +136,11 @@ Non. La suppression définitive est irréversible : elle doit rester une décisi
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
 - [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
 **Faiblesses connues du projet, expliquées honnêtement :** …
@@ -146,7 +149,7 @@ Non. La suppression définitive est irréversible : elle doit rester une décisi
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [x] Dépôt Git propre, avec un historique de commits lisible
 - [ ] `README` à jour (installation, lancement, comptes de démonstration)
 - [ ] `schema.sql` et `seed.sql` à jour
 - [ ] Note de recherche complète, sources incluses
