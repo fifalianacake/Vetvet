@@ -213,7 +213,7 @@ Une ligne par séance de travail.
 
 **Points réussis :** …
 
-**Difficultés principales :** …
+**Difficultés principales :** Mails
 
 **Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** Toutes les actions sensibles doivent être traçables.Les informations sensibles doivent toujours êtres protégées
 
