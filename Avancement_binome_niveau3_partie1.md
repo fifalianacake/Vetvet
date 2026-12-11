@@ -125,7 +125,7 @@ Pour la même raison, une nouvelle demande annule les liens précédents : un se
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
 | Brouillon (draft) | Validée (validated), Annulée | Utilisateur |
-| Validée (validated) | Livrée | Gestionnaire |
+| Validée (validated) | Livrée, Annulée | Gestionnaire |
 | Annulée (cancelled) | Pas de statut | Gestionnaire |
 
 
@@ -163,7 +163,9 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 3 | Claude | Je lui ai demandé de modifier seed.php, schema.sql, et seed.sql (Audit) | Table créée | … |
+| 4 | Claude | Je lui ai demandé de modifier seed.php, schema.sql, et seed.sql (Historique) | Table créée | … |
+
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

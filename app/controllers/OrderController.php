@@ -6,6 +6,7 @@ use app\middlewares\RoleMiddleware;
 use app\models\CustomerModel;
 use app\models\OrderModel;
 use app\models\ProductModel;
+use app\models\StockInsuffisantException;
 use app\utils\Flash;
 use app\utils\Journal;
 use Flight;
@@ -220,6 +221,14 @@ class OrderController
                 $this->app->redirect($retour);
                 return;
             }
+        } catch (StockInsuffisantException $e) {
+            $details = array_map(
+                fn($m) => $m['libelle'] . ' (stock : ' . $m['stock'] . ', demandé : ' . $m['demande'] . ')',
+                $e->manques()
+            );
+            Flash::erreur('Stock insuffisant pour valider cette commande : ' . implode(' ; ', $details) . '.');
+            $this->app->redirect($retour);
+            return;
         } catch (PDOException $e) {
             Journal::erreur($e);
             Flash::erreur('Le statut n’a pas pu être modifié. Réessayez dans un instant.');

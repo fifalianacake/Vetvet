@@ -101,7 +101,7 @@ class ProductController
         $this->page('product/create', 'Nouveau Produit', [['Produits', '/produits'], ['Nouveau produit', null]], [
             'categories' => $categories,
             'erreurs' => [],
-            'anciens' => ['libelle' => '', 'pu' => '', 'category_id' => '']
+            'anciens' => ['libelle' => '', 'pu' => '', 'stock' => '', 'category_id' => '']
         ]);
     }
 
@@ -114,6 +114,7 @@ class ProductController
         $donnees = [
             'libelle' => trim((string) $data->libelle),
             'pu' => trim((string) $data->pu),
+            'stock' => trim((string) $data->stock),
             'category_id' => trim((string) $data->category_id)
         ];
 
@@ -150,6 +151,7 @@ class ProductController
             'anciens' => [
                 'libelle' => $produit['libelle'],
                 'pu' => $produit['pu'],
+                'stock' => $produit['stock'] === null ? '' : (string) $produit['stock'],
                 'category_id' => $produit['category_id']
             ]
         ]);
@@ -168,6 +170,7 @@ class ProductController
         $donnees = [
             'libelle' => trim((string) $data->libelle),
             'pu' => trim((string) $data->pu),
+            'stock' => trim((string) $data->stock),
             'category_id' => trim((string) $data->category_id)
         ];
 

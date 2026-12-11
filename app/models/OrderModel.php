@@ -211,6 +211,11 @@ class OrderModel
                 $this->db->rollBack();
                 return false;
             }
+            if ($nouveau === 'validated') {
+                $this->engagerStock((int) $id);
+            } elseif ($ancien === 'validated' && $nouveau === 'cancelled') {
+                $this->rendreStock((int) $id);
+            }
             $this->ecrireHistorique((int) $id, $ancien, $nouveau, (int) $userId);
             $this->db->commit();
             return true;
@@ -218,6 +223,42 @@ class OrderModel
             $this->db->rollBack();
             throw $e;
         }
+    }
+
+    private function engagerStock(int $orderId): void
+    {
+        $lignes = $this->db->prepare('SELECT l.product_id, l.qty, p.libelle
+            FROM "OrderLine" l JOIN "Product" p ON p.id = l.product_id
+            WHERE l.order_id = ? AND l.deleted_at IS NULL');
+        $lignes->execute([$orderId]);
+
+        $retrait = $this->db->prepare('UPDATE "Product" SET stock = stock - :qty
+            WHERE id = :id AND stock IS NOT NULL AND stock >= :qty');
+        $lecture = $this->db->prepare('SELECT stock FROM "Product" WHERE id = ?');
+        $manques = [];
+        foreach ($lignes->fetchAll(\PDO::FETCH_ASSOC) as $ligne) {
+            $retrait->execute([':qty' => (int) $ligne['qty'], ':id' => (int) $ligne['product_id']]);
+            if ($retrait->rowCount() === 0) {
+                $lecture->execute([(int) $ligne['product_id']]);
+                $stock = $lecture->fetchColumn();
+                if ($stock !== null && $stock !== false) { 
+                    $manques[] = ['libelle' => $ligne['libelle'], 'stock' => (int) $stock, 'demande' => (int) $ligne['qty']];
+                }
+            }
+        }
+        if ($manques !== []) {
+            throw new StockInsuffisantException($manques);
+        }
+    }
+
+    private function rendreStock(int $orderId): void
+    {
+        $stmt = $this->db->prepare('UPDATE "Product" SET stock = stock + (
+                SELECT SUM(l.qty) FROM "OrderLine" l
+                WHERE l.order_id = :order AND l.product_id = "Product".id AND l.deleted_at IS NULL)
+            WHERE stock IS NOT NULL AND id IN (
+                SELECT product_id FROM "OrderLine" WHERE order_id = :order AND deleted_at IS NULL)');
+        $stmt->execute([':order' => $orderId]);
     }
 
     private function ecrireHistorique(int $orderId, ?string $ancien, string $nouveau, int $userId): void

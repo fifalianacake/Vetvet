@@ -53,6 +53,8 @@ CREATE TABLE "Product" (
         OR length(photo) <= 255
     ),
     category_id INTEGER NOT NULL REFERENCES "Category" (id) ON UPDATE CASCADE,
+    -- quantité en stock ; NULL : produit non suivi en stock (une consultation, par exemple)
+    stock INTEGER CHECK (stock IS NULL OR stock >= 0),
     deleted_at TEXT DEFAULT NULL
 );
 

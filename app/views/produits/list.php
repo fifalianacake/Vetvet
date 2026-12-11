@@ -69,6 +69,7 @@ $lienTri = function ($colonne, $label) use ($tri, $ordre, $filtres, $nbParPage) 
             <th><?= $lienTri('libelle', 'Libellé') ?></th>
             <th><?= $lienTri('categorie', 'Catégorie') ?></th>
             <th><?= $lienTri('pu', 'Prix unitaire') ?></th>
+            <th><?= $lienTri('stock', 'Stock') ?></th>
             <?php if ($peutModifier) { ?>
                 <th>Action</th>
             <?php } ?>
@@ -79,6 +80,15 @@ $lienTri = function ($colonne, $label) use ($tri, $ordre, $filtres, $nbParPage) 
                 <td><a href="/produits/<?= (int) $p['id'] ?>"><?= htmlspecialchars($p['libelle']) ?></a></td>
                 <td><?= htmlspecialchars($p['categorie']) ?></td>
                 <td><?= $ar($p['pu']) ?></td>
+                <td>
+                    <?php if ($p['stock'] === null) { ?>
+                        <span title="Non suivi en stock">—</span>
+                    <?php } elseif ((int) $p['stock'] === 0) { ?>
+                        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Rupture
+                    <?php } else { ?>
+                        <?= (int) $p['stock'] ?>
+                    <?php } ?>
+                </td>
                 <?php if ($peutModifier) { ?>
                     <td class="actions-ligne">
                         <a href="/produits/<?= (int) $p['id'] ?>/edit"><i class="bi bi-pencil"></i> Modifier</a>

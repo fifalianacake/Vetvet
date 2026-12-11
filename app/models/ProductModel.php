@@ -27,7 +27,7 @@ class ProductModel
 
     public function find($id)
     {
-        $stmt = $this->db->prepare('SELECT p.id, p.libelle, p.pu, p.photo, p.category_id, c.libelle AS categorie,
+        $stmt = $this->db->prepare('SELECT p.id, p.libelle, p.pu, p.photo, p.category_id, p.stock, c.libelle AS categorie,
                 (SELECT COUNT(DISTINCT l.order_id)
                  FROM "OrderLine" l
                  JOIN "Order" o ON o.id = l.order_id
@@ -47,7 +47,7 @@ class ProductModel
         return $stmt->fetchColumn() !== false;
     }
 
-    public const TRIS = ['id' => 'p.id', 'libelle' => 'p.libelle', 'categorie' => 'c.libelle', 'pu' => 'p.pu'];
+    public const TRIS = ['id' => 'p.id', 'libelle' => 'p.libelle', 'categorie' => 'c.libelle', 'pu' => 'p.pu', 'stock' => 'p.stock IS NULL, p.stock'];  // produits non suivis (NULL) toujours en dernier
 
     private function whereFiltres($filtres)
     {
@@ -68,7 +68,7 @@ class ProductModel
 
     public function listFiltree($filtres, $tri, $ordre, $limit, $offset)
     {
-        $stmt = $this->db->prepare('SELECT p.id, p.libelle, p.pu, c.libelle AS categorie
+        $stmt = $this->db->prepare('SELECT p.id, p.libelle, p.pu, p.stock, c.libelle AS categorie
             FROM "Product" p
             JOIN "Category" c ON c.id = p.category_id
             WHERE ' . $this->whereFiltres($filtres) . '
@@ -108,6 +108,11 @@ class ProductModel
             $erreurs['pu'] = 'Le Prix doit être un nombre strictement positif';
         }
 
+        // Stock : vide = produit non suivi en stock ; sinon entier positif ou nul
+        if ($data['stock'] !== '' && (!ctype_digit($data['stock']) || strlen($data['stock']) > 7)) {
+            $erreurs['stock'] = 'Le stock doit être un nombre entier positif ou nul (7 chiffres maximum), ou rester vide.';
+        }
+
         if ($data['category_id'] === '') {
             $erreurs['category_id'] = 'La catégorie est obligatoire';
         } elseif (!ctype_digit($data['category_id']) || !$this->categorieExiste($data['category_id'])) {
@@ -119,9 +124,10 @@ class ProductModel
 
     public function creer($data)
     {
-        $stmt = $this->db->prepare("INSERT INTO Product (libelle, pu, category_id) VALUES (:libelle, :pu, :category_id)");
+        $stmt = $this->db->prepare("INSERT INTO Product (libelle, pu, stock, category_id) VALUES (:libelle, :pu, :stock, :category_id)");
         $stmt->bindValue(':libelle', $data['libelle']);
         $stmt->bindValue(':pu', (double) $data['pu']);
+        $this->lierStock($stmt, $data['stock']);
         $stmt->bindValue(':category_id', $data['category_id']);
         $stmt->execute();
 
@@ -129,13 +135,24 @@ class ProductModel
 
     public function modifier($id, $data)
     {
-        $stmt = $this->db->prepare("UPDATE Product SET libelle = :libelle, pu = :pu, category_id = :category_id
+        $stmt = $this->db->prepare("UPDATE Product SET libelle = :libelle, pu = :pu, stock = :stock, category_id = :category_id
             WHERE id = :id AND deleted_at IS NULL");
         $stmt->bindValue(':libelle', $data['libelle']);
         $stmt->bindValue(':pu', (double) $data['pu']);
+        $this->lierStock($stmt, $data['stock']);
         $stmt->bindValue(':category_id', (int) $data['category_id']);
         $stmt->bindValue(':id', (int) $id);
         $stmt->execute();
+    }
+
+    // Stock vide : NULL (produit non suivi)
+    private function lierStock($stmt, $stock)
+    {
+        if ($stock === '' || $stock === null) {
+            $stmt->bindValue(':stock', null, \PDO::PARAM_NULL);
+        } else {
+            $stmt->bindValue(':stock', (int) $stock, \PDO::PARAM_INT);
+        }
     }
 
     public function supprimer($id)

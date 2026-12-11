@@ -19,6 +19,12 @@
             <p class="erreur-champ"><?= htmlspecialchars($erreurs['pu']) ?> <i class="bi bi-info-circle-fill" aria-hidden="true"></i></p>
         <?php } ?>
 
+        <label for="stock">Stock <span class="aide">(laisser vide si le produit n'est pas suivi en stock)</span></label>
+        <input type="number" id="stock" name="stock" min="0" placeholder="Ex. 20" <?= isset($erreurs['stock']) ? 'aria-invalid="true" ' : '' ?>value="<?= htmlspecialchars((string) $anciens['stock']) ?>">
+        <?php if (isset($erreurs['stock'])) { ?>
+            <p class="erreur-champ"><?= htmlspecialchars($erreurs['stock']) ?> <i class="bi bi-info-circle-fill" aria-hidden="true"></i></p>
+        <?php } ?>
+
         <label for="category_id">Categorie</label>
 
 

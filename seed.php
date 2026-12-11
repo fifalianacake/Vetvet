@@ -62,6 +62,13 @@ if ($manquantes !== []) {
 	echo 'Table(s) créée(s) : ' . implode(', ', $manquantes) . ".\n";
 }
 
+// Colonne Product.stock, ajoutée après les premières bases
+$colonnes = $db->query('PRAGMA table_info("Product")')->fetchAll(PDO::FETCH_COLUMN, 1);
+if (!in_array('stock', $colonnes, true)) {
+	$db->exec('ALTER TABLE "Product" ADD COLUMN stock INTEGER CHECK (stock IS NULL OR stock >= 0)');
+	echo "Colonne Product.stock ajoutée.\n";
+}
+
 // 2. Rôles, et données de démonstration si demandées
 $baseVide = (int) $db->query('SELECT count(*) FROM "Role"')->fetchColumn() === 0;
 if ($demo && $baseVide) {

@@ -23,6 +23,16 @@ $nb = (int) $produit['nb_factures'];
 		<dd><?= htmlspecialchars($produit['categorie']) ?></dd>
 		<dt>Prix unitaire actuel</dt>
 		<dd><?= $ar($produit['pu']) ?></dd>
+		<dt>Stock</dt>
+		<dd>
+			<?php if ($produit['stock'] === null) { ?>
+				Non suivi en stock
+			<?php } elseif ((int) $produit['stock'] === 0) { ?>
+				<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Rupture de stock
+			<?php } else { ?>
+				<?= (int) $produit['stock'] ?> en stock
+			<?php } ?>
+		</dd>
 		<dt>Nombre de fois facturé</dt>
 		<dd>
 			<?php if ($nb === 0) { ?>

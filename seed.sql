@@ -234,6 +234,22 @@ SET prix_total = COALESCE((
 ), 0);
 
 -- ---------------------------------------------------------------------------
+-- Stock actuel des produits vendus à l'unité ; les actes (consultations, soins,
+-- toilettage) ne sont pas suivis en stock (NULL). Les commandes validées ont déjà
+-- engagé leurs quantités : ces chiffres sont les stocks restants.
+-- ---------------------------------------------------------------------------
+UPDATE "Product" SET stock = CASE id
+    WHEN 5  THEN 30   -- vaccin antirabique
+    WHEN 6  THEN 22
+    WHEN 7  THEN 15
+    WHEN 14 THEN 40   -- vermifuge
+    WHEN 15 THEN 25
+    WHEN 16 THEN 18
+    WHEN 17 THEN 12
+    WHEN 18 THEN 3    -- croquettes : stock bas
+END WHERE id IN (5, 6, 7, 14, 15, 16, 17, 18);
+
+-- ---------------------------------------------------------------------------
 -- Historique des statuts : création de chaque commande (par son auteur), puis les
 -- changements qui expliquent le statut actuel, faits par le gestionnaire n° 2.
 -- ---------------------------------------------------------------------------
