@@ -45,11 +45,24 @@ $lienTri = function ($colonne, $label) use ($tri, $ordre, $filtres, $nbParPage) 
     <?php } ?>
 
     <?php if ($totalProduits == 0) { ?>
-        <?php if (implode('', $filtres) === '') { ?>
-            <p>Aucun produit pour le moment.<?php if ($peutModifier) { ?> <a href="/product/create">Ajouter le premier produit</a><?php } ?></p>
-        <?php } else { ?>
-            <p>Aucun produit ne correspond à votre recherche. <a href="/produits">Réinitialiser les filtres</a></p>
-        <?php } ?>
+        <?php if (implode('', $filtres) === '') {
+            $this->render('partials/liste-vide', [
+                'message'  => 'Aucun produit pour le moment.',
+                'consigne' => $peutModifier
+                    ? 'Ajoutez le premier produit du catalogue.'
+                    : 'Les produits apparaîtront ici dès qu\'un gestionnaire les aura ajoutés.',
+                'actions'  => $peutModifier ? [['Nouveau produit', '/product/create', 'bi-plus-lg']] : [],
+            ]);
+        } else {
+            $this->render('partials/liste-vide', [
+                'icone'    => 'bi-search',
+                'message'  => trim($filtres['libelle']) !== ''
+                    ? 'Aucun produit ne correspond à « ' . trim($filtres['libelle']) . ' ».'
+                    : 'Aucun produit dans cette catégorie.',
+                'consigne' => 'Vérifiez l\'orthographe ou choisissez une autre catégorie.',
+                'actions'  => [['Réinitialiser les filtres', '/produits', 'bi-x-lg', true]],
+            ]);
+        } ?>
     <?php } else { ?>
     <table>
         <tr>

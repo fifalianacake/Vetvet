@@ -36,7 +36,11 @@ $id = (int) $client['id'];
 
 	<h2>Factures</h2>
 	<?php if ($factures === []) { ?>
-		<p>Aucune facture pour ce client.</p>
+		<?php $this->render('partials/liste-vide', [
+			'icone'    => 'bi-receipt',
+			'message'  => 'Aucune facture pour ce client.',
+			'consigne' => 'Les factures de ce client apparaîtront ici dès qu\'une commande sera saisie pour lui.',
+		]) ?>
 	<?php } else { ?>
 		<p>
 			Total dépensé : <strong><?= $ar($totalDepense) ?></strong> ·

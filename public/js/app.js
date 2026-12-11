@@ -87,16 +87,53 @@ document.addEventListener('DOMContentLoaded', function () {
 	});
 });
 
-// Double clic : après un envoi (et sa confirmation éventuelle), les boutons du formulaire sont désactivés
+
 document.addEventListener('submit', function (event) {
 	var formulaire = event.target;
-	if (event.defaultPrevented || formulaire.method.toLowerCase() !== 'post') {
+	if (event.defaultPrevented) {
 		return;
 	}
-	// désactivation après l'envoi effectif, sinon le navigateur ignorerait le bouton
+
+	if (formulaire.method.toLowerCase() !== 'post') {
+		var suivant = formulaire.nextElementSibling;
+		while (suivant) {
+			suivant.setAttribute('aria-busy', 'true');
+			suivant = suivant.nextElementSibling;
+		}
+		return;
+	}
+
+	var clique = event.submitter || formulaire.querySelector('button[type="submit"]');
+	if (clique && clique.classList.contains('bouton')) {
+		clique.dataset.libelle = clique.innerHTML;
+		clique.classList.add('en-cours');
+		Array.prototype.slice.call(clique.childNodes).forEach(function (noeud) {
+			if (noeud.nodeType === Node.TEXT_NODE) {
+				clique.removeChild(noeud);
+			}
+		});
+		clique.appendChild(document.createTextNode(' Envoi…'));
+	}
 	setTimeout(function () {
 		formulaire.querySelectorAll('button[type="submit"]').forEach(function (bouton) {
 			bouton.disabled = true;
 		});
 	}, 0);
+});
+
+window.addEventListener('pageshow', function (event) {
+	if (!event.persisted) {
+		return;
+	}
+	document.querySelectorAll('[aria-busy="true"]').forEach(function (element) {
+		element.removeAttribute('aria-busy');
+	});
+	document.querySelectorAll('button[type="submit"]').forEach(function (bouton) {
+		bouton.disabled = false;
+		if (bouton.dataset.libelle !== undefined) {
+			bouton.innerHTML = bouton.dataset.libelle;
+			delete bouton.dataset.libelle;
+			bouton.classList.remove('en-cours');
+		}
+	});
 });
