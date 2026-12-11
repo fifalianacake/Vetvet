@@ -49,11 +49,11 @@ php -S localhost:8080 -t public
 | Administrateur | `admin@vetvet.mg` | `admin123` |
 | Gestionnaire | `lalao.vet@vetvet.mg` | `gest123` |
 | Utilisateur (accueil) | `accueil1@vetvet.mg` | `user123` |
-| Utilisateur (client) | `voahirana.rasoanaivo@gmail.com` | `user123` |
+| Utilisateur | `voahirana.rasoanaivo@gmail.com` | `user123` |
 
 - `accueil1` (et `accueil2`) voient seulement les commandes qu'ils ont créées : les factures impaires pour `accueil1`, les paires pour `accueil2`.
-- Pour **passer une commande**, un compte doit être relié à une fiche client. Dans les données de démonstration, seul `voahirana.rasoanaivo@gmail.com` l'est (fiche client n° 1).
-- Le formulaire d'inscription ne crée que des comptes « Utilisateur ». Une inscription crée aussi la fiche client du compte. Le compte peut passer des commandes une fois son adresse e-mail vérifiée (voir « Vérification de l'adresse e-mail »).
+- Un compte n'est pas relié à une fiche client : pour **passer une commande**, l'Utilisateur (ou l'Administrateur) choisit le client dans une liste du formulaire.
+- Le formulaire d'inscription ne crée que des comptes « Utilisateur ». Une inscription ne crée aucune fiche client. Le compte peut passer des commandes une fois son adresse e-mail vérifiée (voir « Vérification de l'adresse e-mail »).
 - Les adresses des comptes de démonstration sont déjà vérifiées.
 
 Les écrans utilisent des bibliothèques en ligne (icônes, police, Chart.js pour le tableau de bord) : il faut une connexion Internet pour un affichage complet. Sans Internet, le tableau de bord affiche ses valeurs dans un tableau à la place du graphique.

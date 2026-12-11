@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
-use app\models\CustomerModel;
 use app\models\UserModel;
 use app\utils\Audit;
 use app\utils\Flash;
@@ -57,19 +56,9 @@ class AuthController
 			if ($idRole === null) {
 				$this->app->halt(500, 'Inscription indisponible pour le moment.');
 			}
-			// Le compte et sa fiche client sont créés ensemble : si l'un échoue, rien n'est enregistré
-			$db = $this->app->db();
-			$db->beginTransaction();
 			try {
 				$userId = $this->users->creer($nom, $email, $motDePasse, $idRole);
-				if ((new CustomerModel($db))->relierOuCreerPourCompte($userId, $nom, $email)) {
-					$db->commit();
-				} else {
-					$db->rollBack();
-					$erreurs['email'] = 'Cette adresse e-mail est déjà utilisée.';
-				}
 			} catch (PDOException $e) {
-				$db->rollBack();
 				if ($e->getCode() !== '23000') {
 					throw $e;
 				}
