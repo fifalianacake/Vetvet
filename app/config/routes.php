@@ -3,6 +3,7 @@
 use app\controllers\CustomerController;
 use app\controllers\OrderController;
 use app\controllers\ProductController;
+use app\controllers\ProfilController;
 use app\controllers\AuthController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
@@ -57,6 +58,9 @@ $router->group('', function (Router $router) use ($app) {
 			$app->render('home', ['user' => $user], 'contenu');
 			$app->render('layout', ['titre' => 'Accueil', 'user' => $user]);
 		});
+
+		$router->post('/profil', [ProfilController::class, 'modifier']);
+		$router->post('/profil/mot-de-passe', [ProfilController::class, 'changerMotDePasse']);
 
 		$router->get('/clients', [CustomerController::class, 'list']);
 		$router->get('/clients/@id:[0-9]+', [CustomerController::class, 'detail']);

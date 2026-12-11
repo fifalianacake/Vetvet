@@ -26,7 +26,7 @@ $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"
 		<a class="marque" href="/">VetVet</a>
 		<?php if (!empty($user)) { ?>
 			<div class="session">
-				<span><i class="bi bi-person-circle"></i> <?= htmlspecialchars($user['nom']) ?> · <?= htmlspecialchars($user['role']) ?></span>
+				<a href="/profil"<?= $actif($chemin === '/profil') ?>><i class="bi bi-person-circle"></i> <?= htmlspecialchars($user['nom']) ?> · <?= htmlspecialchars($user['role']) ?></a>
 				<form method="post" action="/logout">
 					<button type="submit" class="bouton bouton-discret"><i class="bi bi-box-arrow-right"></i> Se déconnecter</button>
 				</form>
