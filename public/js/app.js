@@ -100,3 +100,44 @@ document.addEventListener('submit', function (event) {
 		});
 	}, 0);
 });
+
+// Tableau de bord : graphique Chart.js (bibliothèque chargée par la page, donc après 'load')
+window.addEventListener('load', function () {
+	var canvas = document.querySelector('canvas[data-graphique]');
+	if (!canvas || !window.Chart) {
+		return; // le tableau « Voir les valeurs » reste disponible
+	}
+	var donnees = JSON.parse(canvas.dataset.graphique);
+	var couleurs = getComputedStyle(document.documentElement);
+	var turquoise = couleurs.getPropertyValue('--turquoise-fonce').trim();
+
+	new Chart(canvas, {
+		type: 'bar',
+		data: {
+			labels: donnees.labels,
+			datasets: [{
+				label: 'Chiffre d\'affaires',
+				data: donnees.ca,
+				borderColor: turquoise,
+				backgroundColor: turquoise
+			}]
+		},
+		options: {
+			maintainAspectRatio: false,
+			plugins: {
+				legend: { display: false },
+				tooltip: {
+					callbacks: {
+						label: function (contexte) {
+							var n = donnees.commandes[contexte.dataIndex];
+							return formaterAriary(contexte.parsed.y) + ' (' + n + ' commande' + (n > 1 ? 's' : '') + ')';
+						}
+					}
+				}
+			},
+			scales: {
+				y: { beginAtZero: true, ticks: { callback: function (v) { return formaterAriary(v); } } }
+			}
+		}
+	});
+});
