@@ -92,10 +92,18 @@ return [
 	/**************************************
 	 *         Authentification           *
 	 **************************************/
+	'url_application' => 'http://localhost:8000',
+
 	'auth' => [
 		'max_echecs'     => 5,       // Nombre d'échecs de connexion avant blocage
 		'duree_blocage'  => 2 * 60,  // Durée du blocage, en secondes
 		'cookie_secure'  => false,   // Mettre true en production (HTTPS uniquement)
+
+		// Mot de passe oublié
+		'reinit_duree'           => 30 * 60,      // Validité d'un lien demandé par l'utilisateur, en secondes
+		'reinit_duree_admin'     => 24 * 60 * 60, // Validité d'un lien envoyé par l'administrateur, en secondes
+		'reinit_max_par_heure'   => 3,            // Demandes par adresse et par heure (au-delà : rien n'est envoyé)
+		'reinit_max_par_session' => 5,            // Demandes par navigateur sur 15 minutes
 	],
 
 	// Add more configuration sections below as needed

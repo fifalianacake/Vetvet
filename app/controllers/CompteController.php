@@ -29,6 +29,7 @@ class CompteController
 			'comptes' => $this->users->comptes(),
 			'roles' => $this->users->roles(),
 			'moi' => (int) $this->app->get('user')['id'],
+			'dureeLien' => MotDePasseController::dureeLisible($this->dureeLienAdmin()),
 		], 'contenu');
 		$this->app->render('layout', [
 			'titre' => 'Comptes',
@@ -87,5 +88,32 @@ class CompteController
 			'compte n° ' . $id . ' (' . $compte['nom'] . ') : ' . $compte['role'] . ' → ' . $nouveau['libelle']);
 		Flash::succes('Le rôle de ' . $compte['nom'] . ' est maintenant « ' . $nouveau['libelle'] . ' ».');
 		$this->app->redirect($retour);
+	}
+
+	/**
+	 * Réinitialisation par l'administrateur : il ne choisit ni ne voit le nouveau mot de passe.
+	 * Un lien est envoyé à l'adresse du compte, et c'est l'utilisateur qui choisit son mot de passe.
+	 * Le mot de passe actuel reste valable tant que le lien n'a pas servi.
+	 */
+	public function reinitialiser($id): void
+	{
+		$compte = $this->users->trouverCompte((int) $id);
+		if ($compte === null) {
+			$this->app->notFound();
+			return;
+		}
+
+		$moi = (int) $this->app->get('user')['id'];
+		$duree = $this->dureeLienAdmin();
+		MotDePasseController::envoyerLien($this->app, (int) $compte['id'], $compte['email'], $duree, $moi);
+		Audit::enregistrer('mdp_lien_admin', $moi, null, 'compte n° ' . (int) $compte['id'] . ' (' . $compte['nom'] . ')');
+
+		Flash::succes('Un lien de réinitialisation a été envoyé à ' . $compte['email'] . ' (valable ' . MotDePasseController::dureeLisible($duree) . '). Le mot de passe actuel reste valable tant que le lien n’a pas servi.');
+		$this->app->redirect('/admin/comptes');
+	}
+
+	private function dureeLienAdmin(): int
+	{
+		return (int) (($this->app->get('auth') ?? [])['reinit_duree_admin'] ?? 24 * 60 * 60);
 	}
 }

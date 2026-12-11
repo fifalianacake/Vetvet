@@ -50,6 +50,7 @@ if (php_sapi_name() !== 'cli' && session_status() === PHP_SESSION_NONE) {
 	session_start();
 }
 $app->set('auth', $config['auth'] ?? []);
+$app->set('url_application', $config['url_application'] ?? 'http://localhost:8000');
 
 /*********************************************
  *           Tracy Debugger Setup            *

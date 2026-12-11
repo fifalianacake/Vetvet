@@ -19,6 +19,8 @@ class AuditLogModel
         'client_suppression' => 'Client supprimé',
         'produit_suppression' => 'Produit supprimé',
         'role_changement' => 'Rôle modifié',
+        'mdp_lien_admin' => 'Lien de réinitialisation envoyé par l\'administrateur',
+        'mdp_reinitialise' => 'Mot de passe réinitialisé par lien',
     ];
 
     public static function libelle(string $action): string
