@@ -196,7 +196,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/2026 | 1h30 | Mot de passe oublié, vérification email, audit, historique | … | … |
 
 ---
 
@@ -204,8 +204,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Audit, Historique, tests  |
+| Membre 2 (ETU 2) | Mot de passe oublié, vérification email, tests |
 
 ---
 
@@ -215,6 +215,6 @@ Une ligne par séance de travail.
 
 **Difficultés principales :** …
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** Toutes les actions sensibles doivent être traçables.
 
 **Points à reprendre avec l'enseignant :** …
