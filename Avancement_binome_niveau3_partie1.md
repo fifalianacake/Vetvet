@@ -90,24 +90,23 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 11/12/2026 | 3910 |
+| Connexions échouées enregistrées | [x] | 11/12/2026 | 3910 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 11/12/2026 | 3910 |
+| Changements de rôle enregistrés | [x] | 11/12/2026 | 3910 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 11/12/2026 | 3910 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 11/12/2026 | 3910 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11/12/2026 | 3910 |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| Connexion échouées | Pour voir les tentatives suspectes
-| Suppressions | Pour voir si des suppressions sont anormales, par exemple un employé qui suppressions qu'il n'est pas censé faire |
-| Changements de rôles | Pour voir les tentatives suspectes
-
- |
-
+| Connexion échouée (`login_echec`) | Repérer les tentatives suspectes : beaucoup d'échecs sur un même compte, ou sur des adresses inconnues sont probablement des tentatives d'intrusions. |
+| Blocage temporaire (`login_blocage`) | Savoir quand le seuil d'échecs a été atteint, donc quand une attaque par essais répétés a probablement eu lieu. |
+| Suppression d'un client (`client_suppression`) | Détecter les suppressions anormales, par exemple un employé qui supprime des fiches qu'il n'est pas censé supprimer. |
+| Suppression d'un produit (`produit_suppression`) | Même raison : retrouver qui a retiré un produit du catalogue, et quand. |
+| Changement de rôle (`role_changement`) | Repérer les modifications suspectes de privilèges, par exemple un employé qui se retrouve avec des droits qu'il ne devrait pas avoir. Le journal garde l'ancien et le nouveau rôle. |
 ---
 
 ## Étape 4 : Historique des changements de statut des commandes
