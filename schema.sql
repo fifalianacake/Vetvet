@@ -89,3 +89,21 @@ CREATE INDEX idx_order_customer    ON "Order"(customer_id);
 CREATE INDEX idx_order_user        ON "Order"(user_id);
 CREATE INDEX idx_orderline_order   ON "OrderLine"(order_id);
 CREATE INDEX idx_orderline_product ON "OrderLine"(product_id);
+-- ---------------------------------------------------------------------------
+-- PasswordReset (niveau 3) : jetons de réinitialisation du mot de passe.
+-- Seule l'empreinte SHA-256 du jeton est stockée : une fuite de la base ne donne pas de lien utilisable.
+-- used_at : jeton utilisé, ou remplacé par une demande plus récente (un seul jeton valable à la fois).
+-- created_by : NULL si l'utilisateur a fait la demande, sinon l'administrateur qui l'a envoyée.
+-- Section à garder en fin de fichier : seed.php la rejoue telle quelle sur une base plus ancienne.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS "PasswordReset" (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES "User" (id) ON UPDATE CASCADE,
+    token_hash TEXT NOT NULL CHECK (length(token_hash) = 64),
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    used_at TEXT DEFAULT NULL,
+    created_by INTEGER REFERENCES "User" (id) ON UPDATE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_passwordreset_token ON "PasswordReset"(token_hash);
+CREATE INDEX IF NOT EXISTS idx_passwordreset_user ON "PasswordReset"(user_id, created_at);

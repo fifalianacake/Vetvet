@@ -49,6 +49,17 @@ class UserModel
 		return $user === false ? null : $user;
 	}
 
+	public function listerComptes(): array
+	{
+		return $this->db->query(
+			'SELECT u.id, u.nom, u.email, r.libelle AS role
+			 FROM "User" u
+			 JOIN "Role" r ON r.id = u.id_role
+			 WHERE u.deleted_at IS NULL
+			 ORDER BY r.id DESC, u.nom'
+		)->fetchAll(PDO::FETCH_ASSOC);
+	}
+
 	public function emailExiste(string $email): bool
 	{
 		$stmt = $this->db->prepare('SELECT 1 FROM "User" WHERE email = ?');

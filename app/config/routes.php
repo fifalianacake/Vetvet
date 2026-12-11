@@ -6,6 +6,8 @@ use app\controllers\OrderController;
 use app\controllers\ProductController;
 use app\controllers\ProfilController;
 use app\controllers\AuthController;
+use app\controllers\AdminController;
+use app\controllers\MotDePasseController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -51,6 +53,11 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/login', [AuthController::class, 'showLogin']);
 	$router->post('/login', [AuthController::class, 'login']);
 	$router->post('/logout', [AuthController::class, 'logout']);
+
+	$router->get('/mot-de-passe-oublie', [MotDePasseController::class, 'showDemande']);
+	$router->post('/mot-de-passe-oublie', [MotDePasseController::class, 'demande']);
+	$router->get('/reinitialiser/@jeton:[0-9a-f]{64}', [MotDePasseController::class, 'showReinitialiser']);
+	$router->post('/reinitialiser/@jeton:[0-9a-f]{64}', [MotDePasseController::class, 'reinitialiser']);
 
 	// Utilisateur, Gestionnaire, Administrateur
 	$router->group('', function (Router $router) use ($app) {
@@ -107,6 +114,8 @@ $router->group('', function (Router $router) use ($app) {
 
 		// Administrateur : comptes et rôles, corbeille, suppression définitive
 		$router->group('/admin', function (Router $router) {
+			$router->get('/comptes', [AdminController::class, 'comptes']);
+			$router->post('/comptes/@id:[0-9]+/reinitialiser', [AdminController::class, 'reinitialiser']);
 		}, [new RoleMiddleware($app, RoleMiddleware::ADMIN)]);
 
 	}, [AuthMiddleware::class]);

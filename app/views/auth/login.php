@@ -25,5 +25,7 @@
 		<button type="submit" class="bouton">Se connecter</button>
 	</form>
 
-	<p class="lien-bas">Pas encore de compte ? <a href="/register">S'inscrire</a></p>
+	<p class="lien-bas"><a href="/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
+
+	<p>Pas encore de compte ? <a href="/register">S'inscrire</a></p>
 </section>

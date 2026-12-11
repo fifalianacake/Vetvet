@@ -46,6 +46,9 @@ $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"
 				<a href="/dashboard"<?= $actif($chemin === '/dashboard') ?>><i class="bi bi-bar-chart-line"></i> Tableau de bord</a>
 				<a href="/clients/create"<?= $actif($chemin === '/clients/create') ?>><i class="bi bi-person-plus"></i> Nouveau client</a>
 			<?php } ?>
+			<?php if (!empty($user) && in_array($user['role'], RoleMiddleware::ADMIN, true)) { ?>
+				<a href="/admin/comptes"<?= $actif(str_starts_with($chemin, '/admin/comptes')) ?>><i class="bi bi-person-gear"></i> Comptes</a>
+			<?php } ?>
 		</nav>
 	<?php } ?>
 

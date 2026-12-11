@@ -47,6 +47,14 @@ if ($tableExiste === false) {
 }
 $db->exec('CREATE UNIQUE INDEX IF NOT EXISTS user_email_unique ON "User" (email)');
 
+// Base créée avant le niveau 3 : ajout de la table des jetons de réinitialisation
+$schema = file_get_contents(__DIR__ . '/schema.sql');
+$debut = strpos($schema, '-- PasswordReset (niveau 3)');
+if ($debut !== false && $db->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'PasswordReset'")->fetchColumn() === false) {
+	$db->exec(substr($schema, $debut));
+	echo "Table PasswordReset ajoutée.\n";
+}
+
 // 2. Rôles, et données de démonstration si demandées
 $baseVide = (int) $db->query('SELECT count(*) FROM "Role"')->fetchColumn() === 0;
 if ($demo && $baseVide) {
