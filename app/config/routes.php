@@ -10,6 +10,7 @@ use app\controllers\ProfilController;
 use app\controllers\AuthController;
 use app\controllers\MotDePasseController;
 use app\controllers\VerificationController;
+use app\controllers\CorbeilleController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\EmailVerifieMiddleware;
 use app\middlewares\RoleMiddleware;
@@ -126,6 +127,12 @@ $router->group('', function (Router $router) use ($app) {
 			$router->get('/comptes', [CompteController::class, 'liste']);
 			$router->post('/comptes/@id:[0-9]+/role', [CompteController::class, 'changerRole']);
 			$router->post('/comptes/@id:[0-9]+/reinitialiser', [CompteController::class, 'reinitialiser']);
+			// Corbeille : restauration et suppression définitive (seulement depuis la corbeille)
+			$router->get('/corbeille', [CorbeilleController::class, 'index']);
+			$router->post('/corbeille/clients/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurerClient']);
+			$router->post('/corbeille/clients/@id:[0-9]+/delete', [CorbeilleController::class, 'supprimerClient']);
+			$router->post('/corbeille/produits/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurerProduit']);
+			$router->post('/corbeille/produits/@id:[0-9]+/delete', [CorbeilleController::class, 'supprimerProduit']);
 		}, [new RoleMiddleware($app, RoleMiddleware::ADMIN)]);
 
 	}, [AuthMiddleware::class, EmailVerifieMiddleware::class]);

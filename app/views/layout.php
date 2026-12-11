@@ -47,6 +47,7 @@ $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"
 			<?php if ($estAdmin) { ?>
 				<a href="/admin/comptes"<?= $actif($chemin === '/admin/comptes') ?>><i class="bi bi-people-fill"></i> Comptes</a>
 				<a href="/admin/journal"<?= $actif($chemin === '/admin/journal') ?>><i class="bi bi-journal-text"></i> Journal</a>
+				<a href="/admin/corbeille"<?= $actif($chemin === '/admin/corbeille') ?>><i class="bi bi-trash3"></i> Corbeille</a>
 			<?php } ?>
 			<?php if ($peutGerer) { ?>
 				<a href="/dashboard"<?= $actif($chemin === '/dashboard') ?>><i class="bi bi-bar-chart-line"></i> Tableau de bord</a>

@@ -201,7 +201,7 @@ class CustomerController
             return;
         }
 
-        Flash::succes('Client ' . $client['nom'] . ' supprimé');
+        Flash::succes('Client ' . $client['nom'] . ' supprimé. Il reste restaurable depuis la corbeille.');
         $this->app->redirect('/clients');
     }
 

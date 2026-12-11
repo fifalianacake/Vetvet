@@ -221,7 +221,7 @@ class ProductController
             return;
         }
 
-        Flash::succes('Produit ' . $produit['libelle'] . ' supprimé');
+        Flash::succes('Produit ' . $produit['libelle'] . ' supprimé. Il reste restaurable depuis la corbeille.');
         $this->app->redirect('/produits');
     }
 
