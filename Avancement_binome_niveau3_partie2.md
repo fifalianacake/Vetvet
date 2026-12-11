@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | Terminé | 11/12/2026 |
 | 2 | Alertes du tableau de bord | À faire | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
@@ -49,19 +49,26 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 11/12/2026 | … |
+| Restauration d'un élément | [x] | 11/12/2026 | … |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 11/12/2026 | … |
+| Restauration et suppression définitive écrites dans le journal | [x] | 11/12/2026 | … |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 11/12/2026 | … |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+Restaurer un client **ne restaure pas de commandes**, et il n'y en a jamais à restaurer : un client qui a des commandes actives ne peut pas être supprimé (règle de blocage du niveau 2). La restauration ne concerne donc que la fiche elle-même. Le lien avec son compte (`user_id`) n'est pas effacé à la suppression : le compte retrouve sa fiche à la restauration.
+
+Deux cas bloquent une restauration, avec un message qui explique quoi faire :
+
+- **Client :** un client actif utilise maintenant la même adresse e-mail (deux fiches actives ne peuvent pas partager une adresse, contrainte `uq_customer_email`). Il faut d'abord modifier l'autre fiche.
+- **Produit :** sa catégorie est supprimée. Un produit actif doit toujours avoir une catégorie active, sinon il serait affiché sans catégorie.
+
+Pour la **suppression définitive**, la règle est plus stricte que pour la suppression logique : elle est refusée dès qu'**une commande, même annulée ou supprimée**, référence l'élément. La suppression logique ignore ces commandes, mais les effacer casserait les anciennes factures (lignes sans produit, commande sans client), et les clés étrangères de la base le refuseraient. L'élément reste alors dans la corbeille, et l'écran remplace le bouton par « Suppression définitive impossible ».
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Non. La suppression définitive est irréversible : elle doit rester une décision de l'administrateur, prise élément par élément et inscrite au journal avec son auteur. Un vidage automatique effacerait sans que personne ne l'ait décidé, et un client supprimé par erreur pourrait disparaître avant que quelqu'un s'en rende compte. Le volume est faible (quelques fiches), donc garder la corbeille ne coûte rien. De plus, la plupart des éléments supprimés figurent dans d'anciennes commandes et ne peuvent de toute façon pas être effacés. La corbeille affiche la date de suppression pour aider l'administrateur à faire le tri. Si la clinique devait respecter une durée maximale de conservation des données personnelles (par exemple pour un client parti), on ajouterait plutôt une anonymisation des fiches anciennes qu'un vidage automatique.
 
 ---
 

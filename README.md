@@ -71,6 +71,7 @@ Les écrans utilisent des bibliothèques en ligne (icônes, police, Chart.js pou
 | Commandes : saisie (plusieurs lignes, total recalculé) | `/factures/new` | ✓ | | ✓ |
 | Commandes : changement de statut, annulation | détail d'une commande | | ✓ | |
 | Suppression logique d'un client ou d'un produit (avec confirmation) | fiche | | | ✓ |
+| Corbeille : restauration et suppression définitive | `/admin/corbeille` | | | ✓ |
 | Tableau de bord (commandes du jour, chiffre d'affaires, en attente, graphique par période) | `/dashboard` | | ✓ | ✓ |
 | Profil : nom, e-mail, mot de passe (avec l'ancien) | `/profil` (clic sur son nom) | ✓ | ✓ | ✓ |
 | Mot de passe oublié (sans être connecté) | `/mot-de-passe-oublie` | ✓ | ✓ | ✓ |
@@ -83,6 +84,7 @@ Règles à connaître :
 - **Stock :** chaque produit a un stock facultatif (champ vide : produit non suivi, comme une consultation). La validation d'une commande retire les quantités du stock et est refusée, avec la liste des produits concernés, si le stock est insuffisant. Annuler une commande validée remet les quantités ; un brouillon ne touche pas au stock.
 - **Prix :** le prix du produit est copié dans la ligne au moment de la commande. Changer le prix d'un produit ne modifie donc pas les anciennes commandes.
 - **Suppression :** elle est logique (`deleted_at`) : la ligne reste en base mais disparaît des listes. Un client qui a des factures, ou un produit présent dans une facture, ne peut pas être supprimé.
+- **Corbeille** (`/admin/corbeille`, administrateur) : elle liste les clients et produits supprimés. « Restaurer » les remet dans les listes : un produit revient avec son prix et son stock, un client avec le lien vers son compte. La restauration est refusée si un client actif a repris la même adresse e-mail, ou si la catégorie du produit est supprimée. La suppression définitive n'est possible que depuis la corbeille, et seulement si l'élément ne figure dans aucune commande, même annulée ou supprimée. Restaurations et suppressions définitives apparaissent dans le journal.
 - **Profil :** le rôle ne se change jamais depuis le profil. Une requête qui contient un champ `role` ou `id_role` est refusée (erreur 400).
 - **Formulaires :** chaque formulaire POST contient un jeton à usage unique (protection CSRF et contre le double envoi). Un formulaire renvoyé deux fois affiche « Formulaire expiré ou déjà envoyé ».
 
@@ -158,9 +160,10 @@ php tests/ProfilTest.php
 php tests/MotDePasseOublieTest.php
 php tests/VerificationEmailTest.php
 php tests/SecuriteTest.php
+php tests/CorbeilleTest.php
 ```
 
-Chaque test crée une base temporaire à partir de `schema.sql` et `seed.sql`, lance le serveur PHP dessus, puis envoie de vraies requêtes. `ProfilTest` vérifie que le rôle ne peut pas être modifié depuis le profil (`role` et `id_role` refusés), que le nom et l'e-mail se modifient, et que le changement de mot de passe exige l'ancien. `MotDePasseOublieTest` vérifie le mot de passe oublié : même message que le compte existe ou non, jeton haché, expiration, usage unique, limites, et réinitialisation par l'administrateur. `SecuriteTest` reprend les tests de sécurité de l'étape 5 du niveau 3 (jeton expiré ou déjà utilisé, adresse inconnue, limites, journal et statuts interdits aux non-autorisés, CSRF, blocage de connexion). `VerificationEmailTest` vérifie la vérification d'adresse : lien à l'inscription, pages bloquées avant vérification, renvoi et limite, confirmation par bouton, et changement d'adresse (l'ancienne reste valable jusqu'à la confirmation). `base.db` et `app/log/mails.log` ne sont pas modifiés. L'extension PHP `curl` est nécessaire.
+Chaque test crée une base temporaire à partir de `schema.sql` et `seed.sql`, lance le serveur PHP dessus, puis envoie de vraies requêtes. `ProfilTest` vérifie que le rôle ne peut pas être modifié depuis le profil (`role` et `id_role` refusés), que le nom et l'e-mail se modifient, et que le changement de mot de passe exige l'ancien. `MotDePasseOublieTest` vérifie le mot de passe oublié : même message que le compte existe ou non, jeton haché, expiration, usage unique, limites, et réinitialisation par l'administrateur. `SecuriteTest` reprend les tests de sécurité de l'étape 5 du niveau 3 (jeton expiré ou déjà utilisé, adresse inconnue, limites, journal et statuts interdits aux non-autorisés, CSRF, blocage de connexion). `CorbeilleTest` vérifie la corbeille : liste, restauration, refus liés aux données (adresse reprise, catégorie supprimée, commandes annulées ou supprimées), suppression définitive, droits et journal. `VerificationEmailTest` vérifie la vérification d'adresse : lien à l'inscription, pages bloquées avant vérification, renvoi et limite, confirmation par bouton, et changement d'adresse (l'ancienne reste valable jusqu'à la confirmation). `base.db` et `app/log/mails.log` ne sont pas modifiés. L'extension PHP `curl` est nécessaire.
 
 ## Scénario de démonstration
 
@@ -197,7 +200,7 @@ app/
 ├── utils/         messages flash, jeton CSRF, journal des erreurs (Journal), journal des actions (Audit)
 └── views/         gabarit commun (layout.php), pages et partials/ (messages, liste vide)
 public/            point d'entrée (index.php), CSS et JavaScript
-tests/             tests du profil, du mot de passe oublié et de la vérification d'adresse
+tests/             tests automatisés (php tests/NomTest.php)
 schema.sql         structure de la base
 seed.sql           données de démonstration
 maquettes/         wireframes des écrans
