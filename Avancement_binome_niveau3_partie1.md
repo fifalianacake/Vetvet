@@ -115,16 +115,19 @@ Pour la même raison, une nouvelle demande annule les liens précédents : un se
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 11/12/2026 | 3910 |
+| Enregistrement automatique à chaque changement de statut | [x] | 11/12/2026 | 3910 |
+| Affichage chronologique dans le détail d'une commande | [x] | 11/12/2026 | 3910 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11/12/2026 | 3910 |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| Brouillon (draft) | Validée (validated), Annulée | Utilisateur |
+| Validée (validated) | Livrée | Gestionnaire |
+| Annulée (cancelled) | Pas de statut | Gestionnaire |
+
 
 ---
 
@@ -136,8 +139,8 @@ Pour la même raison, une nouvelle demande annule les liens précédents : un se
 | Jeton de réinitialisation déjà utilisé | Refusé | … |
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
 | Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Accès au journal avec un compte non administrateur | Refus (403) | Page 403 |
+| Changement de statut non autorisé par un utilisateur | Refus | Impossible de modifier pour l'utilisateur |
 
 **Autres tests réalisés :** …
 
