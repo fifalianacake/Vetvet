@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
+| 1 | Mot de passe oublié | Terminé | 11/12/2026 |
 | 2 | Vérification de l'adresse e-mail | À faire | … |
 | 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
 | 4 | Historique des changements de statut des commandes | À faire | … |
@@ -49,23 +49,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 11/12/2026 | … |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 11/12/2026 | … |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/2026 | … |
+| Page de saisie du nouveau mot de passe | [x] | 11/12/2026 | … |
+| Jeton à usage unique, invalidé après emploi | [x] | 11/12/2026 | … |
+| Message identique que le compte existe ou non | [x] | 11/12/2026 | … |
+| Limite du nombre de demandes par adresse ou par période | [x] | 11/12/2026 | … |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : 30 minutes quand l'utilisateur fait la demande. C'est assez long pour ouvrir sa messagerie, et assez court pour qu'un lien oublié dans une boîte mail ou un historique ne serve plus. 24 heures quand l'administrateur envoie le lien, car l'utilisateur ne l'attend pas et peut le lire plus tard. Les deux durées se règlent dans `config.php` (`reinit_duree`, `reinit_duree_admin`).
+- Jeton stocké en clair ou haché, avec la raison : haché (SHA-256, colonne `token_hash` de la table `PasswordReset`). Le jeton vaut un mot de passe pendant sa durée de validité : si la base fuite, des jetons en clair permettraient de changer le mot de passe de n'importe qui. SHA-256 suffit (pas besoin de bcrypt) car le jeton est fait de 32 octets aléatoires, impossible à deviner, contrairement à un mot de passe choisi par une personne.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : simulé. `app/utils/Mail.php` ajoute le message à `app/log/mails.log` (dossier ignoré par Git). Le projet tourne en local sans serveur d'envoi. Pour passer à un envoi réel, seule la méthode `Mail::envoyer()` serait à changer.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Le lien donne le droit de changer le mot de passe sans connaître l'ancien : quiconque le récupère (boîte mail piratée, historique du navigateur, ordinateur partagé) peut prendre le compte.
+L'expiration limite cette fenêtre à 30 minutes. L'usage unique empêche de réutiliser un lien déjà servi : il est marqué `used_at` dans la même transaction que le changement de mot de passe.
+Pour la même raison, une nouvelle demande annule les liens précédents : un seul lien fonctionne à la fois.
 
 ---
 

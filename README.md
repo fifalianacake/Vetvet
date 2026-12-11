@@ -72,6 +72,8 @@ Les écrans utilisent des bibliothèques en ligne (icônes, police, Chart.js pou
 | Suppression logique d'un client ou d'un produit (avec confirmation) | fiche | | | ✓ |
 | Tableau de bord (commandes du jour, chiffre d'affaires, en attente, graphique par période) | `/dashboard` | | ✓ | ✓ |
 | Profil : nom, e-mail, mot de passe (avec l'ancien) | `/profil` (clic sur son nom) | ✓ | ✓ | ✓ |
+| Mot de passe oublié (sans être connecté) | `/mot-de-passe-oublie` | ✓ | ✓ | ✓ |
+| Comptes : envoi d'un lien de réinitialisation | `/admin/comptes` | | | ✓ |
 
 Règles à connaître :
 
@@ -91,16 +93,39 @@ Les réglages se trouvent dans `app/config/config.php` (copie de `config_sample.
 | `auth.max_echecs` | `5` | Nombre d'échecs de connexion avant blocage |
 | `auth.duree_blocage` | `2 * 60` (2 minutes) | Durée du blocage, en secondes |
 | `auth.cookie_secure` | `false` | À mettre à `true` en production (HTTPS) |
+| `url_application` | `http://localhost:8000` | Adresse du site dans les liens envoyés par e-mail |
+| `auth.reinit_duree` | `30 * 60` (30 minutes) | Validité d'un lien « mot de passe oublié » |
+| `auth.reinit_duree_admin` | `24 * 60 * 60` (24 heures) | Validité d'un lien envoyé par l'administrateur |
+| `auth.reinit_max_par_heure` | `3` | Demandes par adresse et par heure (au-delà, rien n'est envoyé, sans le dire) |
+| `auth.reinit_max_par_session` | `5` | Demandes par navigateur sur 15 minutes (au-delà : erreur 429) |
 
-La variable d'environnement `VETVET_DB` remplace le chemin de la base. Les tests s'en servent pour travailler sur une base jetable.
+Les variables d'environnement `VETVET_DB` et `VETVET_MAILS` remplacent le chemin de la base et celui du fichier des e-mails. Les tests s'en servent pour travailler sur des fichiers jetables.
+
+**Mise à jour d'une base existante :** si `base.db` a été créée avant le mot de passe oublié, lancer `php seed.php` une fois. Le script ajoute la table `PasswordReset` sans toucher aux données.
+
+## Mot de passe oublié et e-mails
+
+L'envoi d'e-mail est **simulé** : chaque message est ajouté à la fin de `app/log/mails.log` (dossier ignoré par Git). Pour la démonstration :
+
+1. Sur la page de connexion, cliquer sur « Mot de passe oublié ? » et saisir `accueil1@vetvet.mg`.
+2. Ouvrir le lien `http://localhost:8000/reinitialiser/…` qui se trouve à la fin de `app/log/mails.log` (`tail app/log/mails.log`).
+3. Choisir un nouveau mot de passe, puis se connecter avec.
+
+Règles appliquées :
+
+- Le message affiché est le même que l'adresse corresponde à un compte ou non.
+- Le jeton est aléatoire (32 octets) et la base n'en garde que l'empreinte SHA-256.
+- Le lien est valable 30 minutes et ne sert qu'une fois. Une nouvelle demande annule le lien précédent.
+- L'administrateur peut aussi, depuis `/admin/comptes`, envoyer un lien à un utilisateur (valable 24 heures). Il ne voit ni ne choisit le nouveau mot de passe : le mot de passe actuel reste valable tant que l'utilisateur n'a pas utilisé le lien.
 
 ## Tests
 
 ```bash
 php tests/ProfilTest.php
+php tests/MotDePasseOublieTest.php
 ```
 
-Le test crée une base temporaire à partir de `schema.sql` et `seed.sql`, lance le serveur PHP dessus, puis envoie de vraies requêtes. Il vérifie que le rôle ne peut pas être modifié depuis le profil (`role` et `id_role` refusés), que le nom et l'e-mail se modifient, et que le changement de mot de passe exige l'ancien. `base.db` n'est pas modifiée. L'extension PHP `curl` est nécessaire.
+Chaque test crée une base temporaire à partir de `schema.sql` et `seed.sql`, lance le serveur PHP dessus, puis envoie de vraies requêtes. Le premier vérifie que le rôle ne peut pas être modifié depuis le profil (`role` et `id_role` refusés), que le nom et l'e-mail se modifient, et que le changement de mot de passe exige l'ancien. Le second vérifie le mot de passe oublié : même message que le compte existe ou non, jeton haché, expiration, usage unique, limites, et réinitialisation par l'administrateur. `base.db` et `app/log/mails.log` ne sont pas modifiés. L'extension PHP `curl` est nécessaire.
 
 ## Scénario de démonstration
 
@@ -135,7 +160,7 @@ app/
 ├── utils/         messages flash, jeton CSRF, journal des erreurs
 └── views/         gabarit commun (layout.php), pages et partials/ (messages, liste vide)
 public/            point d'entrée (index.php), CSS et JavaScript
-tests/             test du profil (php tests/ProfilTest.php)
+tests/             tests du profil et du mot de passe oublié
 schema.sql         structure de la base
 seed.sql           données de démonstration
 maquettes/         wireframes des écrans

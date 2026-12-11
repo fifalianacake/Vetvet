@@ -47,10 +47,10 @@ if ($tableExiste === false) {
 }
 $db->exec('CREATE UNIQUE INDEX IF NOT EXISTS user_email_unique ON "User" (email)');
 
-// Tables ajoutées après les premières bases (AuditLog, OrderStatusHistory) : créées ici si besoin.
+// Tables ajoutées après les premières bases (AuditLog, OrderStatusHistory, PasswordReset) : créées ici si besoin.
 // C'est la partie de schema.sql qui suit le repère « === AuditLog », écrite en IF NOT EXISTS.
 $manquantes = [];
-foreach (['AuditLog', 'OrderStatusHistory'] as $table) {
+foreach (['AuditLog', 'OrderStatusHistory', 'PasswordReset'] as $table) {
 	$existe = $db->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '$table'")->fetchColumn();
 	if ($existe === false) {
 		$manquantes[] = $table;
