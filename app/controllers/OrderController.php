@@ -183,6 +183,7 @@ class OrderController
         $this->app->render('factures/detail', [
             'facture' => $facture,
             'lignes' => $lignes,
+            'historique' => $model->historique($id),
             'statutsSuivants' => in_array($user['role'], RoleMiddleware::GESTIONNAIRE, true)
                 ? OrderModel::TRANSITIONS[$facture['statut']] : []
         ], 'contenu');
@@ -214,7 +215,7 @@ class OrderController
                 return;
             }
 
-            if (!$model->changerStatut($id, $facture['statut'], $nouveau)) {
+            if (!$model->changerStatut($id, $facture['statut'], $nouveau, (int) $this->app->get('user')['id'])) {
                 Flash::avertissement('Le statut de cette commande vient d’être modifié par quelqu’un d’autre.');
                 $this->app->redirect($retour);
                 return;

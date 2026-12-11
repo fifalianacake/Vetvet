@@ -234,6 +234,19 @@ SET prix_total = COALESCE((
 ), 0);
 
 -- ---------------------------------------------------------------------------
+-- Historique des statuts : création de chaque commande (par son auteur), puis les
+-- changements qui expliquent le statut actuel, faits par le gestionnaire n° 2.
+-- ---------------------------------------------------------------------------
+INSERT INTO "OrderStatusHistory" (order_id, ancien_statut, nouveau_statut, user_id, "date")
+SELECT id, NULL, 'draft', user_id, "date" FROM "Order";
+INSERT INTO "OrderStatusHistory" (order_id, ancien_statut, nouveau_statut, user_id, "date")
+SELECT id, 'draft', 'validated', 2, datetime("date", '+30 minutes') FROM "Order" WHERE statut IN ('validated', 'delivered');
+INSERT INTO "OrderStatusHistory" (order_id, ancien_statut, nouveau_statut, user_id, "date")
+SELECT id, 'validated', 'delivered', 2, datetime("date", '+2 hours') FROM "Order" WHERE statut = 'delivered';
+INSERT INTO "OrderStatusHistory" (order_id, ancien_statut, nouveau_statut, user_id, "date")
+SELECT id, 'draft', 'cancelled', 2, datetime("date", '+1 hour') FROM "Order" WHERE statut = 'cancelled';
+
+-- ---------------------------------------------------------------------------
 -- Compte client de démonstration : voahirana.rasoanaivo@gmail.com -> user123,
 -- relié à la fiche client n° 1 pour pouvoir passer des commandes
 -- ---------------------------------------------------------------------------

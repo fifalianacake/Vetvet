@@ -191,6 +191,8 @@ class OrderModel
                 ) WHERE id = ?');
             $stmt->execute([$orderId, $orderId]);
 
+            $this->ecrireHistorique($orderId, null, 'draft', (int) $userId);
+
             $this->db->commit();
             return $orderId;
         } catch (\Throwable $e) {
@@ -199,11 +201,39 @@ class OrderModel
         }
     }
 
-    // Le WHERE sur l'ancien statut évite d'écraser un changement fait entre-temps par quelqu'un d'autre
-    public function changerStatut($id, $ancien, $nouveau)
+    public function changerStatut($id, $ancien, $nouveau, $userId)
     {
-        $stmt = $this->db->prepare('UPDATE "Order" SET statut = ? WHERE id = ? AND statut = ? AND deleted_at IS NULL');
-        $stmt->execute([$nouveau, (int) $id, $ancien]);
-        return $stmt->rowCount() > 0;
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare('UPDATE "Order" SET statut = ? WHERE id = ? AND statut = ? AND deleted_at IS NULL');
+            $stmt->execute([$nouveau, (int) $id, $ancien]);
+            if ($stmt->rowCount() === 0) {
+                $this->db->rollBack();
+                return false;
+            }
+            $this->ecrireHistorique((int) $id, $ancien, $nouveau, (int) $userId);
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    private function ecrireHistorique(int $orderId, ?string $ancien, string $nouveau, int $userId): void
+    {
+        $stmt = $this->db->prepare('INSERT INTO "OrderStatusHistory" (order_id, ancien_statut, nouveau_statut, user_id, "date")
+            VALUES (?, ?, ?, ?, ?)');
+        $stmt->execute([$orderId, $ancien, $nouveau, $userId, date('Y-m-d H:i:s')]);
+    }
+
+    // Historique d'une commande, du plus ancien au plus récent
+    public function historique($id)
+    {
+        $stmt = $this->db->prepare('SELECT h.id, h."date", h.ancien_statut, h.nouveau_statut, u.nom AS utilisateur
+            FROM "OrderStatusHistory" h LEFT JOIN "User" u ON u.id = h.user_id
+            WHERE h.order_id = ? ORDER BY h."date", h.id');
+        $stmt->execute([(int) $id]);
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 }

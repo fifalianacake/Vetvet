@@ -73,6 +73,32 @@ $clientId = (int) $facture['customer_id'];
 		</table>
 	<?php } ?>
 
+	<h2>Historique des statuts</h2>
+	<?php if ($historique === []) { ?>
+		<p>Aucun historique enregistré pour cette commande.</p>
+	<?php } else { ?>
+		<table>
+			<thead>
+				<tr><th>Date</th><th>Changement</th><th>Par</th></tr>
+			</thead>
+			<tbody>
+				<?php foreach ($historique as $h) { ?>
+					<tr>
+						<td><?= htmlspecialchars(date('d/m/Y H:i', strtotime($h['date']))) ?></td>
+						<td>
+							<?php if ($h['ancien_statut'] === null) { ?>
+								Commande créée (<?= htmlspecialchars(OrderModel::STATUTS[$h['nouveau_statut']]) ?>)
+							<?php } else { ?>
+								<?= htmlspecialchars(OrderModel::STATUTS[$h['ancien_statut']]) ?> → <strong><?= htmlspecialchars(OrderModel::STATUTS[$h['nouveau_statut']]) ?></strong>
+							<?php } ?>
+						</td>
+						<td><?= htmlspecialchars($h['utilisateur'] ?? '—') ?></td>
+					</tr>
+				<?php } ?>
+			</tbody>
+		</table>
+	<?php } ?>
+
 	<p class="actions">
 		<button type="button" class="bouton" data-imprimer><i class="bi bi-printer"></i> Imprimer</button>
 		<?php if ($facture['client_supprime'] === null) { ?>

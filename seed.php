@@ -47,13 +47,19 @@ if ($tableExiste === false) {
 }
 $db->exec('CREATE UNIQUE INDEX IF NOT EXISTS user_email_unique ON "User" (email)');
 
-// Journal des actions sensibles : ajouté après les premières bases, donc créé ici si besoin
-// (la partie de schema.sql qui suit le repère « === AuditLog »)
-$auditExiste = $db->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'AuditLog'")->fetchColumn();
-if ($auditExiste === false) {
+// Tables ajoutées après les premières bases (AuditLog, OrderStatusHistory) : créées ici si besoin.
+// C'est la partie de schema.sql qui suit le repère « === AuditLog », écrite en IF NOT EXISTS.
+$manquantes = [];
+foreach (['AuditLog', 'OrderStatusHistory'] as $table) {
+	$existe = $db->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '$table'")->fetchColumn();
+	if ($existe === false) {
+		$manquantes[] = $table;
+	}
+}
+if ($manquantes !== []) {
 	$schema = file_get_contents(__DIR__ . '/schema.sql');
 	$db->exec(substr($schema, strpos($schema, '-- === AuditLog')));
-	echo "Table AuditLog créée.\n";
+	echo 'Table(s) créée(s) : ' . implode(', ', $manquantes) . ".\n";
 }
 
 // 2. Rôles, et données de démonstration si demandées

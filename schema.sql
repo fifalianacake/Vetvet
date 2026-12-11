@@ -105,3 +105,17 @@ CREATE TABLE IF NOT EXISTS "AuditLog" (
 CREATE INDEX IF NOT EXISTS idx_auditlog_date   ON "AuditLog"("date");
 CREATE INDEX IF NOT EXISTS idx_auditlog_action ON "AuditLog"(action);
 CREATE INDEX IF NOT EXISTS idx_auditlog_user   ON "AuditLog"(user_id);
+
+
+-- Historique des changements de statut d'une commande (une ligne à la création, puis une par changement)
+CREATE TABLE IF NOT EXISTS "OrderStatusHistory" (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL REFERENCES "Order" (id) ON UPDATE CASCADE,
+    -- NULL pour la création de la commande
+    ancien_statut TEXT CHECK (ancien_statut IS NULL OR ancien_statut IN ('draft', 'validated', 'delivered', 'cancelled')),
+    nouveau_statut TEXT NOT NULL CHECK (nouveau_statut IN ('draft', 'validated', 'delivered', 'cancelled')),
+    user_id INTEGER NOT NULL REFERENCES "User" (id) ON UPDATE CASCADE,
+    "date" TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_orderstatushistory_order ON "OrderStatusHistory"(order_id);
