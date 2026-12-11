@@ -97,7 +97,7 @@ class ProductController
     {
         $category_model = new CategoryModel(Flight::db());
         $categories = $category_model->findAll(); 
-        $this->page('product/create', 'Nouveau Produit', [['Clients', '/clients'], ['Nouveau Produit', null]], [
+        $this->page('product/create', 'Nouveau Produit', [['Produits', '/produits'], ['Nouveau produit', null]], [
             'categories' => $categories,
             'erreurs' => [],
             'anciens' => ['libelle' => '', 'pu' => '', 'category_id' => '']
@@ -120,7 +120,7 @@ class ProductController
 
         if (count($erreurs) > 0) {
             $this->app->response()->status(422);
-            $this->page('product/create', 'Nouveau Produit', [['Clients', '/clients'], ['Nouveau Produit', null]], [
+            $this->page('product/create', 'Nouveau Produit', [['Produits', '/produits'], ['Nouveau produit', null]], [
                 'categories' => (new CategoryModel(Flight::db()))->findAll(),
                 'erreurs' => $erreurs,
                 'anciens' => $donnees

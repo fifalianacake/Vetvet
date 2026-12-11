@@ -15,6 +15,7 @@ $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?= htmlspecialchars($titre) ?> · VetVet</title>
+	<link rel="icon" type="image/svg+xml" href="/img/logo.svg">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/400.css">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/600.css">
@@ -23,7 +24,7 @@ $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"
 </head>
 <body>
 	<header class="entete">
-		<a class="marque" href="/">VetVet</a>
+		<a class="marque" href="/"><img src="/img/logo.svg" alt="" width="32" height="32">VetVet</a>
 		<?php if (!empty($user)) { ?>
 			<div class="session">
 				<a href="/profil"<?= $actif($chemin === '/profil') ?>><i class="bi bi-person-circle"></i> <?= htmlspecialchars($user['nom']) ?> · <?= htmlspecialchars($user['role']) ?></a>
