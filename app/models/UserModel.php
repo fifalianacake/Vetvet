@@ -17,6 +17,34 @@ class UserModel
 		$this->db = $db;
 	}
 
+	public function comptes(): array
+	{
+		return $this->db->query('SELECT u.id, u.nom, u.email, u.id_role, r.libelle AS role
+			FROM "User" u JOIN "Role" r ON r.id = u.id_role
+			WHERE u.deleted_at IS NULL ORDER BY u.nom COLLATE NOCASE')->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function roles(): array
+	{
+		return $this->db->query('SELECT id, libelle FROM "Role" WHERE deleted_at IS NULL ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function trouverCompte(int $id): ?array
+	{
+		$stmt = $this->db->prepare('SELECT u.id, u.nom, u.email, u.id_role, r.libelle AS role
+			FROM "User" u JOIN "Role" r ON r.id = u.id_role WHERE u.id = ? AND u.deleted_at IS NULL');
+		$stmt->execute([$id]);
+		$compte = $stmt->fetch(PDO::FETCH_ASSOC);
+		return $compte === false ? null : $compte;
+	}
+
+	public function changerRole(int $id, int $idRole): bool
+	{
+		$stmt = $this->db->prepare('UPDATE "User" SET id_role = ? WHERE id = ? AND deleted_at IS NULL');
+		$stmt->execute([$idRole, $id]);
+		return $stmt->rowCount() > 0;
+	}
+
 	public static function normaliserEmail(string $email): string
 	{
 		return mb_strtolower(trim($email), 'UTF-8');

@@ -90,6 +90,7 @@ class OrderModel
             LEFT JOIN "User" u ON u.id = o.user_id
             WHERE o.id = ? AND o.deleted_at IS NULL');
         $stmt->execute([(int) $id]);
+        
         $facture = $stmt->fetch(\PDO::FETCH_ASSOC);
         return $facture === false ? null : $facture;
     }

@@ -1,10 +1,5 @@
 <?php
-/**
- * @var list<array<string,mixed>> $lignes
- * @var list<string> $actions        actions présentes dans le journal
- * @var array{action:string,utilisateur:string,du:string,au:string} $filtres
- * @var int $total, $totalPages, $pageActuelle, $nbParPage
- */
+
 use app\models\AuditLogModel;
 
 $filtresActifs = array_filter($filtres, 'strlen');

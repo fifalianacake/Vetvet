@@ -18,6 +18,7 @@ class AuditLogModel
         'login_blocage' => 'Blocage temporaire',
         'client_suppression' => 'Client supprimé',
         'produit_suppression' => 'Produit supprimé',
+        'role_changement' => 'Rôle modifié',
     ];
 
     public static function libelle(string $action): string

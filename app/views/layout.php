@@ -45,6 +45,7 @@ $actif = fn(bool $condition) => $condition ? ' class="actif" aria-current="page"
 			<a href="/produits"<?= $actif(str_starts_with($chemin, '/produits') || str_starts_with($chemin, '/product')) ?>><i class="bi bi-box-seam"></i> Produits</a>
 			<a href="/factures"<?= $actif(str_starts_with($chemin, '/factures')) ?>><i class="bi bi-receipt"></i> Commandes</a>
 			<?php if ($estAdmin) { ?>
+				<a href="/admin/comptes"<?= $actif($chemin === '/admin/comptes') ?>><i class="bi bi-people-fill"></i> Comptes</a>
 				<a href="/admin/journal"<?= $actif($chemin === '/admin/journal') ?>><i class="bi bi-journal-text"></i> Journal</a>
 			<?php } ?>
 			<?php if ($peutGerer) { ?>
