@@ -87,6 +87,12 @@ class OrderModel
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
+    // Toutes les commandes non supprimées, par id croissant (LIMIT -1 : sans limite en SQLite)
+    public function lister()
+    {
+        return $this->listFiltree(['client' => '', 'du' => '', 'au' => ''], 'id', 'ASC', -1, 0);
+    }
+
     public function countFiltree($filtres)
     {
         $stmt = $this->db->prepare('SELECT COUNT(*) FROM "Order" o
