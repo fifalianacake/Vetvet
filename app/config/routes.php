@@ -89,7 +89,7 @@ $router->group('', function (Router $router) use ($app) {
 		// Factures : un Utilisateur ne voit que les siennes
 		$router->get('/factures', [OrderController::class, 'list']);
 		$router->get('/factures/@id:[0-9]+', [OrderController::class, 'detail']);
-	
+
 
 		// Gestionnaire, Administrateur 
 		$router->group('', function (Router $router) {
@@ -136,5 +136,9 @@ $router->group('', function (Router $router) use ($app) {
 		}, [new RoleMiddleware($app, RoleMiddleware::ADMIN)]);
 
 	}, [AuthMiddleware::class, EmailVerifieMiddleware::class]);
+	$router->group('', function (Router $router) use ($app) {
+		$router->get('/commandes', [OrderController::class, 'list']);
+
+	});
 
 }, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);

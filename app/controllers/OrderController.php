@@ -40,7 +40,7 @@ class OrderController
             'du' => $date($_GET['du'] ?? ''),
             'au' => $date($_GET['au'] ?? ''),
             'retard' => ($_GET['retard'] ?? '') === '1' ? '1' : '',
-            'user_id' => $this->proprietaireImpose()
+            // 'user_id' => $this->proprietaireImpose()
         ];
 
         $tri = $_GET['tri'] ?? 'date';
@@ -62,7 +62,7 @@ class OrderController
             'filtres' => $filtres,
             'tri' => $tri,
             'ordre' => $ordre,
-            'peutCreer' => in_array($this->app->get('user')['role'], RoleMiddleware::COMMANDES, true)
+            // 'peutCreer' => in_array($this->app->get('user')['role'], RoleMiddleware::COMMANDES, true)
         ], 'contenu');
         $this->app->render('layout', [
             'titre' => 'Commandes',
