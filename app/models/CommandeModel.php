@@ -6,11 +6,17 @@ use Flight;
 
 class CommandeModel
 {
+     public const STATUTS = [
+        'draft' => 'Brouillon',
+        'validated' => 'Validée',
+        'delivered' => 'Livrée',
+        'cancelled' => 'Annulée'
+    ];
     public static function lister(): array
     {
         $pdo = Flight::db();
         return $pdo->query('SELECT * FROM "Order" WHERE deleted_at IS NULL ORDER BY id')
-                   ->fetchAll(\PDO::FETCH_ASSOC);
+            ->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     public static function trouver(int $id): ?array
@@ -51,4 +57,23 @@ class CommandeModel
         $stmt->execute([$id]);
         return $stmt->rowCount() > 0;
     }
+    public static function valider(array $data): array
+    {
+        $erreurs = [];
+        if (empty($data['customer_id']))
+            $erreurs['customer_id'] = 'obligatoire';
+        if (!isset($data['prix_total']) || $data['prix_total'] < 0)
+            $erreurs['prix_total'] = 'entier positif attendu';
+        if (isset($data['statut']) && !array_key_exists($data['statut'], self::STATUTS))
+            $erreurs['statut'] = 'statut invalide';
+        if (isset($data['date']) && $data['date'] !== '') {
+            $date = (string) $data['date'];
+            $dateValide = \DateTime::createFromFormat('!Y-m-d', $date);
+            if (!$dateValide || $dateValide->format('Y-m-d') !== $date)
+                $erreurs['date'] = 'format AAAA-MM-JJ attendu';
+        }
+
+        return $erreurs;
+    }
+
 }

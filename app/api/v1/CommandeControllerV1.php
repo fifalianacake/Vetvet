@@ -40,9 +40,10 @@ class CommandeControllerV1
 	public function creer()
 	{
 		$data = json_decode(Flight::request()->getBody(), true);
-
-		if (!is_array($data)) {
-			Reponse::erreur('Corps JSON invalide', 400);
+		$erreurs = CommandeModel::valider($data);
+		$keys = array_keys($erreurs);
+		if (count($erreurs) > 0) {
+			Reponse::erreur($keys[0]." : ".$erreurs[$keys[0]], 400);
 			return;
 		}
 		$id = CommandeModel::creer($data);
@@ -54,8 +55,10 @@ class CommandeControllerV1
 	public function modifier($id)
 	{
 		$data = json_decode(Flight::request()->getBody(), true);
-		if (!is_array($data)) {
-			Reponse::erreur('Corps JSON invalide', 400);
+		$erreurs = CommandeModel::valider($data);
+		$keys = array_keys($erreurs);
+		if (count($erreurs) > 0) {
+			Reponse::erreur($keys[0]." : ".$erreurs[$keys[0]], 400);
 			return;
 		}
 		if (!CommandeModel::modifier($id, $data)) {
