@@ -21,7 +21,7 @@
 | 5 | Validation et format d'erreur v1 | Fait | 10min | f507aec |
 | 6 | Pourquoi versionner (exercice) | Fait | 5min | f507aec |
 | 7 | Version 2 | Fait | 30min | 2f2e517 |
-| 8 | Dépréciation de la v1 | À faire | | |
+| 8 | Dépréciation de la v1 | Fait | 5min | b7ebc71 |
 | 9 | Documentation | À faire | | |
 | 10 | Facultatif | À faire | | |
 
