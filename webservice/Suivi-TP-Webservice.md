@@ -15,8 +15,8 @@
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | Fait | 5min | a688b75 |
 | 1 | Isoler le modèle | Fait | 10min | b565e6c |
-| 2 | Première route API v1 | À faire | | |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
+| 2 | Première route API v1 | Fait | 10min | fadef0b |
+| 3 | Codes HTTP et erreurs JSON | Fait | 5min | 568ff56 |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
@@ -64,10 +64,25 @@ Date: Tue, 15 Dec 2026 07:06:00 GMT
 ```
 (commandes + codes de statut obtenus)
 
+POST : 
+
 curl -i -X POST http://localhost:8000/api/v1/commandes \
   -H "Content-Type: application/json" \
-  -d '{"customer_id":1,"user_id":1,"prix_total":15000,"statut":"draft"}'
+  -d 
+'{"customer_id":1,"user_id":1,"prix_total":15000,"statut":"draft"}'
+HTTP/1.1 201 Created
 
+PUT: 
+
+curl -i -X PUT http://localhost:8000/api/v1/commandes/1 \ \
+  -H "Content-Type: application/json" \
+  -d '{"customer_id":1,"prix_total":18000,"statut":"validated"}'
+HTTP/1.1 200 OK
+
+DELETE :
+
+curl -i -X DELETE http://localhost:8000/api/v1/commandes/1
+HTTP/1.1 204 No Content
 
 
 ```

@@ -41,9 +41,12 @@ class CommandeControllerV1
 	{
 		$data = json_decode(Flight::request()->getBody(), true);
 
+		if (!is_array($data)) {
+			Reponse::erreur('Corps JSON invalide', 400);
+			return;
+		}
 		$id = CommandeModel::creer($data);
-
-		Flight::json($id, 201);
+		Reponse::ok($id, 201);
 		Flight::response()->header('Location', "/api/v1/commandes/$id");
 
 	}
@@ -51,7 +54,24 @@ class CommandeControllerV1
 	public function modifier($id)
 	{
 		$data = json_decode(Flight::request()->getBody(), true);
+		if (!is_array($data)) {
+			Reponse::erreur('Corps JSON invalide', 400);
+			return;
+		}
+		if (!CommandeModel::modifier($id, $data)) {
+			Reponse::erreur('Commande Introuvable', 404);
+			return;
+		}
+		Reponse::ok($data, 200);
+	}
 
-		
+	public function supprimer($id)
+	{
+		if (!CommandeModel::supprimer($id)) {
+			Reponse::erreur('Commande Introuvable', 404);
+			return;
+		}
+		Reponse::ok([], 204);
+
 	}
 }
