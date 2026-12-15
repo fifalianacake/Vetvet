@@ -97,13 +97,14 @@ class CommandeModel
     {
         $erreurs = [];
 
-        if (!isset($data['customer_id']) || !is_int($data['customer_id'])) {
-            $erreurs['customer_id'] = 'obligatoire (entier)';
+        // Nombres acceptés aussi sous forme de texte ("1") : la v1 les a toujours acceptés
+        if (empty($data['customer_id'])) {
+            $erreurs['customer_id'] = 'obligatoire';
         } elseif (!self::existe('Customer', $data['customer_id'])) {
             $erreurs['customer_id'] = 'client introuvable';
         }
 
-        if (!isset($data['prix_total']) || !is_int($data['prix_total']) || $data['prix_total'] < 0) {
+        if (!isset($data['prix_total']) || !is_numeric($data['prix_total']) || $data['prix_total'] < 0) {
             $erreurs['prix_total'] = 'entier positif attendu';
         }
 
@@ -116,8 +117,8 @@ class CommandeModel
         }
 
         if ($creation) {
-            if (!isset($data['user_id']) || !is_int($data['user_id'])) {
-                $erreurs['user_id'] = 'obligatoire (entier)';
+            if (empty($data['user_id'])) {
+                $erreurs['user_id'] = 'obligatoire';
             } elseif (!self::existe('User', $data['user_id'])) {
                 $erreurs['user_id'] = 'utilisateur introuvable';
             }
@@ -135,8 +136,12 @@ class CommandeModel
     }
 
     // $table vient du code, jamais de l'utilisateur
-    private static function existe(string $table, int $id): bool
+    private static function existe(string $table, $id): bool
     {
+        $id = filter_var($id, FILTER_VALIDATE_INT);
+        if ($id === false) {
+            return false;
+        }
         $stmt = Flight::db()->prepare('SELECT 1 FROM "' . $table . '" WHERE id = ? AND deleted_at IS NULL');
         $stmt->execute([$id]);
         return $stmt->fetchColumn() !== false;
