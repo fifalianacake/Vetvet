@@ -1,5 +1,6 @@
 <?php
 
+use app\api\Reponse;
 use app\controllers\CustomerController;
 use app\controllers\AuditController;
 use app\controllers\CompteController;
@@ -26,6 +27,11 @@ use flight\net\Router;
  */
 
 $app->map('notFound', function () use ($app) {
+	if (preg_match('#^/api(/|\?|$)#i', $app->request()->url)) {
+		Reponse::erreur('Route introuvable', 404);
+		return;
+	}
+
 	$view = $app->view();
 	$page = $view->fetch('layout', [
 		'titre' => 'Page introuvable',
