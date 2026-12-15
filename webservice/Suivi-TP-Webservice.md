@@ -35,6 +35,10 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 ```
 (commande + réponse)
+curl -i http://localhost:8000/api/v1/commandes
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 06:54:52 GMT
 ```
 
 ### Partie 3 — 404 JSON
