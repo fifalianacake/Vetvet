@@ -44,7 +44,19 @@ Date: Tue, 15 Dec 2026 06:54:52 GMT
 ### Partie 3 — 404 JSON
 
 ```
+curl -i http://localhost:8000/api/v1/commandes/99999
 (commande + réponse)
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 07:05:01 GMT
+{"erreur":"Commande introuvable"}
+
+curl -i http://localhost:8000/api/v1/inconnu
+url -i http://localhost:8000/api/v1/inconnu
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 07:06:00 GMT
+{"erreur":"Route introuvable"}
 ```
 
 ### Partie 4 — POST / PUT / DELETE
