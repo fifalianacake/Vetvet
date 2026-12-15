@@ -20,7 +20,7 @@
 | 4 | POST, PUT, DELETE | Fait | 15min | 7c00453 |
 | 5 | Validation et format d'erreur v1 | Fait | 10min | f507aec |
 | 6 | Pourquoi versionner (exercice) | Fait | 5min | f507aec |
-| 7 | Version 2 | À faire | | |
+| 7 | Version 2 | Fait | 30min | 2f2e517 |
 | 8 | Dépréciation de la v1 | À faire | | |
 | 9 | Documentation | À faire | | |
 | 10 | Facultatif | À faire | | |
@@ -113,6 +113,23 @@ curl -i "http://localhost:8000/api/v2/commandes?page=1&limite=5&statut=draft"
 
 ```
 (commande + en-têtes reçus)
+curl -i http://localhost:8000/api/v1/commandes | head -n 15
+
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:47:26 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: vetvet_session=1cq6ep9mhn3e0i0c10h9s3noma; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: tracy-session=09d019a772; expires=Wed, 15 Dec 2027 14:47:26 GMT; Max-Age=31557600; path=/; HttpOnly
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+Content-Type: application/json
+
 ```
 
 ---
