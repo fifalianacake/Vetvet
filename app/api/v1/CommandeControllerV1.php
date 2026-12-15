@@ -2,7 +2,7 @@
 
 namespace app\api\v1;
 
-use app\models\OrderModel;
+use app\models\CommandeModel;
 use flight\Engine;
 
 class CommandeControllerV1
@@ -16,17 +16,22 @@ class CommandeControllerV1
 
 	public function lister()
 	{
-		$this->app->json((new OrderModel($this->app->db()))->lister());
+		$this->app->json(array_map([$this, 'champsPublics'], CommandeModel::lister()));
 	}
 
 	public function lire($id)
 	{
-		$commande = (new OrderModel($this->app->db()))->find($id);
+		$commande = CommandeModel::trouver((int) $id);
 		if ($commande === null) {
 			$this->app->json(['erreur' => 'Commande introuvable'], 404);
 			return;
 		}
-		unset($commande['user_id'], $commande['cree_par']);
-		$this->app->json($commande);
+		$this->app->json($this->champsPublics($commande));
+	}
+
+	private function champsPublics(array $commande): array
+	{
+		unset($commande['user_id']);
+		return $commande;
 	}
 }
