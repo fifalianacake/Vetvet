@@ -1,8 +1,8 @@
 # Suivi — TP Webservices REST avec versions
 
-**Binôme** : ………………………………………………
-**Classe / promotion** : ………………………………………………
-**Dépôt Git** : ………………………………………………
+**Binôme** : 3903 - 3910
+**Classe / promotion** : S5 / P18
+**Dépôt Git** : https://github.com/fifalianacake/Vetvet
 
 > Remplissez ce fichier au fil du TP, après chaque partie. Il sera récupéré en fin de séance.
 > Statuts possibles : `À faire` · `En cours` · `Fait` · `Bloqué`
@@ -18,7 +18,7 @@
 | 2 | Première route API v1 | Fait | 10min | fadef0b |
 | 3 | Codes HTTP et erreurs JSON | Fait | 5min | 568ff56 |
 | 4 | POST, PUT, DELETE | Fait | 15min | 7c00453 |
-| 5 | Validation et format d'erreur v1 | À faire | | |
+| 5 | Validation et format d'erreur v1 | Fait | 10min | f507aec |
 | 6 | Pourquoi versionner (exercice) | Fait | 5min | f507aec |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
@@ -91,12 +91,22 @@ HTTP/1.1 204 No Content
 
 ```
 (commande + réponse)
+curl -i -X POST http://localhost:8000/api/v1/commandes   -H "Content-Type: application/json" -d '{"customer_id":"1","prix_total":-5}'
+
+HTTP/1.1 400 Bad Request
+{"erreur":"prix_total : entier positif attendu"}
+
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre
 
 ```
 (commande + réponse)
+curl -i "http://localhost:8000/api/v2/commandes?page=1&limite=5&statut=draft"
+
+{"data":[{"id":22,"customer_id":10,"prix_total":{"valeur":45000,"devise":"MGA"},"statut":"draft","date_commande":"2026-12-04 10:30:00"},{"id":23,"customer_id":7,"prix_total":{"valeur":75000,"devise":"MGA"},"statut":"draft","date_commande":"2026-12-07 09:05:00"},{"id":25,"customer_id":1,"prix_total":{"valeur":15000,"devise":"MGA"},"statut":"draft","date_commande":"2026-12-15 07:02:18"},{"id":26,"customer_id":1,"prix_total":{"valeur":15000,"devise":"MGA"},"statut":"draft","date_commande":"2026-12-15 07:05:06"},{"id":27,"customer_id":1,"prix_total":{"valeur":15000,"devise":"MGA"},"statut":"draft","date_commande":"2026-12-15 07:16:59"}],"meta":{"page":1,"limite":5,"total":5}}
+
+
 ```
 
 ### Partie 8 — En-têtes de dépréciation sur la v1
