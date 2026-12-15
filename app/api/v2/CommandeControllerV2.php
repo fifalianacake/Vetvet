@@ -36,7 +36,7 @@ class CommandeControllerV2
 			$champs['statut'] = 'statut invalide (' . implode(', ', array_keys(CommandeModel::STATUTS)) . ')';
 		}
 		if ($champs !== []) {
-			Reponse::erreurV2('VALIDATION', 'Paramètres invalides', 400, $champs);
+			Reponse::erreurDetaillee('VALIDATION', 'Paramètres invalides', 400, $champs);
 			return;
 		}
 
@@ -55,7 +55,7 @@ class CommandeControllerV2
 	{
 		$commande = CommandeModel::trouver((int) $id);
 		if ($commande === null) {
-			Reponse::erreurV2('NOT_FOUND', 'Commande introuvable', 404);
+			Reponse::erreurDetaillee('NOT_FOUND', 'Commande introuvable', 404);
 			return;
 		}
 		Reponse::ok(['data' => CommandePresenterV2::presenter($commande)]);
@@ -86,7 +86,7 @@ class CommandeControllerV2
 			return;
 		}
 		if (!CommandeModel::modifier((int) $id, $data)) {
-			Reponse::erreurV2('NOT_FOUND', 'Commande introuvable', 404);
+			Reponse::erreurDetaillee('NOT_FOUND', 'Commande introuvable', 404);
 			return;
 		}
 		Reponse::ok(['data' => CommandePresenterV2::presenter(CommandeModel::trouver((int) $id))]);
@@ -95,7 +95,7 @@ class CommandeControllerV2
 	public function supprimer($id)
 	{
 		if (!CommandeModel::supprimer((int) $id)) {
-			Reponse::erreurV2('NOT_FOUND', 'Commande introuvable', 404);
+			Reponse::erreurDetaillee('NOT_FOUND', 'Commande introuvable', 404);
 			return;
 		}
 		Flight::halt(204, ''); 
@@ -105,7 +105,7 @@ class CommandeControllerV2
 	{
 		$data = json_decode(Flight::request()->getBody(), true);
 		if (!is_array($data)) {
-			Reponse::erreurV2('JSON_INVALIDE', 'Corps JSON invalide', 400);
+			Reponse::erreurDetaillee('JSON_INVALIDE', 'Corps JSON invalide', 400);
 			return null;
 		}
 		return $data;
@@ -117,7 +117,7 @@ class CommandeControllerV2
 		if ($champs === []) {
 			return true;
 		}
-		Reponse::erreurV2('VALIDATION', 'Données invalides', 400, $champs);
+		Reponse::erreurDetaillee('VALIDATION', 'Données invalides', 400, $champs);
 		return false;
 	}
 }
