@@ -47,6 +47,13 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 ```
 (commandes + codes de statut obtenus)
+
+curl -i -X POST http://localhost:8000/api/v1/commandes \
+  -H "Content-Type: application/json" \
+  -d '{"customer_id":1,"user_id":1,"prix_total":15000,"statut":"draft"}'
+
+
+
 ```
 
 ### Partie 5 — Validation (400)

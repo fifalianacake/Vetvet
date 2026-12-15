@@ -3,6 +3,7 @@
 namespace app\api\v1;
 
 use app\models\CommandeModel;
+use Flight;
 use flight\Engine;
 
 class CommandeControllerV1
@@ -33,5 +34,23 @@ class CommandeControllerV1
 	{
 		unset($commande['user_id']);
 		return $commande;
+	}
+
+	public function creer()
+	{
+		$data = json_decode(Flight::request()->getBody(), true);
+
+		$id = CommandeModel::creer($data);
+
+		Flight::json($id, 201);
+		Flight::response()->header('Location', "/api/v1/commandes/$id");
+
+	}
+
+	public function modifier($id)
+	{
+		$data = json_decode(Flight::request()->getBody(), true);
+
+		
 	}
 }
