@@ -34,7 +34,7 @@ class CommandeControllerV1
 	public function creer()
 	{
 		$data = json_decode(Flight::request()->getBody(), true);
-		$erreurs = CommandeModel::valider($data);
+		$erreurs = CommandeModel::valider($data, true);
 		$keys = array_keys($erreurs);
 		if (count($erreurs) > 0) {
 			Reponse::erreur($keys[0]." : ".$erreurs[$keys[0]], 400);

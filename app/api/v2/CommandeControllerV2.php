@@ -4,12 +4,14 @@ namespace app\api\v2;
 
 use app\api\Reponse;
 use app\models\CommandeModel;
-use CommandePresenterV2;
 use Flight;
 use flight\Engine;
 
 class CommandeControllerV2
 {
+	private const LIMITE_DEFAUT = 10;
+	private const LIMITE_MAX = 100;
+
 	protected Engine $app;
 
 	public function __construct($app)
@@ -19,72 +21,103 @@ class CommandeControllerV2
 
 	public function lister()
 	{
-        $page = $_GET['page'] ?? 1;
-        $limite = $_GET['limite'] ?? 10;
-        $statut = $_GET['statut'] ?? "";
-        
+		$page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
+		$limite = filter_var($_GET['limite'] ?? self::LIMITE_DEFAUT, FILTER_VALIDATE_INT);
+		$statut = ($_GET['statut'] ?? '') === '' ? null : (string) $_GET['statut'];
 
-        $commandes = CommandeModel::lister($statut, $limite, $page);
-        $data = [
-            "data" => array_map([CommandePresenterV2::class, 'presenter'], $commandes),
-            "meta" => [
-                "page" => $page,
-                "limite" => $limite,
-                "total" => CommandeModel::compter($statut)
-            ]
-        ];
+		$champs = [];
+		if ($page === false || $page < 1) {
+			$champs['page'] = 'entier supérieur ou égal à 1 attendu';
+		}
+		if ($limite === false || $limite < 1 || $limite > self::LIMITE_MAX) {
+			$champs['limite'] = 'entier entre 1 et ' . self::LIMITE_MAX . ' attendu';
+		}
+		if ($statut !== null && !array_key_exists($statut, CommandeModel::STATUTS)) {
+			$champs['statut'] = 'statut invalide (' . implode(', ', array_keys(CommandeModel::STATUTS)) . ')';
+		}
+		if ($champs !== []) {
+			Reponse::erreurV2('VALIDATION', 'Paramètres invalides', 400, $champs);
+			return;
+		}
 
-		Reponse::ok($data, 200);
+		$commandes = CommandeModel::lister($statut, $limite, ($page - 1) * $limite);
+		Reponse::ok([
+			'data' => array_map([CommandePresenterV2::class, 'presenter'], $commandes),
+			'meta' => [
+				'page' => $page,
+				'limite' => $limite,
+				'total' => CommandeModel::compter($statut),
+			],
+		]);
 	}
 
 	public function lire($id)
 	{
 		$commande = CommandeModel::trouver((int) $id);
 		if ($commande === null) {
-			Reponse::erreur('Commande introuvable', 404);
+			Reponse::erreurV2('NOT_FOUND', 'Commande introuvable', 404);
 			return;
 		}
-		Reponse::ok(CommandePresenterV2::presenter($commande));
+		Reponse::ok(['data' => CommandePresenterV2::presenter($commande)]);
 	}
 
 	public function creer()
 	{
-		$data = json_decode(Flight::request()->getBody(), true);
-		$erreurs = CommandeModel::valider($data);
-		$keys = array_keys($erreurs);
-		if (count($erreurs) > 0) {
-			Reponse::erreur($keys[0]." : ".$erreurs[$keys[0]], 400);
+		$data = $this->corps();
+		if ($data === null) {
 			return;
 		}
-		$id = CommandeModel::creer($data);
-		Reponse::ok($id, 201);
-		Flight::response()->header('Location', "/api/v2/commandes/$id");
+		if (!$this->valide($data, true)) {
+			return;
+		}
 
+		$id = CommandeModel::creer($data);
+		Flight::response()->header('Location', "/api/v2/commandes/$id");
+		Reponse::ok(['data' => CommandePresenterV2::presenter(CommandeModel::trouver($id))], 201);
 	}
 
 	public function modifier($id)
 	{
-		$data = json_decode(Flight::request()->getBody(), true);
-		$erreurs = CommandeModel::valider($data);
-		$keys = array_keys($erreurs);
-		if (count($erreurs) > 0) {
-			Reponse::erreur($keys[0]." : ".$erreurs[$keys[0]], 400);
+		$data = $this->corps();
+		if ($data === null) {
 			return;
 		}
-		if (!CommandeModel::modifier($id, $data)) {
-			Reponse::erreur('Commande Introuvable', 404);
+		if (!$this->valide($data, false)) {
 			return;
 		}
-		Reponse::ok($data, 200);
+		if (!CommandeModel::modifier((int) $id, $data)) {
+			Reponse::erreurV2('NOT_FOUND', 'Commande introuvable', 404);
+			return;
+		}
+		Reponse::ok(['data' => CommandePresenterV2::presenter(CommandeModel::trouver((int) $id))]);
 	}
 
 	public function supprimer($id)
 	{
-		if (!CommandeModel::supprimer($id)) {
-			Reponse::erreur('Commande Introuvable', 404);
+		if (!CommandeModel::supprimer((int) $id)) {
+			Reponse::erreurV2('NOT_FOUND', 'Commande introuvable', 404);
 			return;
 		}
-		Reponse::ok([], 204);
+		Flight::halt(204, ''); 
+	}
 
+	private function corps(): ?array
+	{
+		$data = json_decode(Flight::request()->getBody(), true);
+		if (!is_array($data)) {
+			Reponse::erreurV2('JSON_INVALIDE', 'Corps JSON invalide', 400);
+			return null;
+		}
+		return $data;
+	}
+
+	private function valide(array $data, bool $creation): bool
+	{
+		$champs = CommandeModel::valider($data, $creation);
+		if ($champs === []) {
+			return true;
+		}
+		Reponse::erreurV2('VALIDATION', 'Données invalides', 400, $champs);
+		return false;
 	}
 }
