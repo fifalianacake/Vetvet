@@ -15,4 +15,13 @@ class Reponse
 	{
 		Flight::json(['erreur' => $message], $code);
 	}
+
+	public static function erreurDetaillee(string $codeErreur, string $message, int $code, array $champs = []): void
+	{
+		Flight::json(['erreur' => [
+			'code'    => $codeErreur,
+			'message' => $message,
+			'champs'  => (object) $champs,
+		]], $code);
+	}
 }

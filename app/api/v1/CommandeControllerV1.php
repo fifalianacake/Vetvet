@@ -18,7 +18,7 @@ class CommandeControllerV1
 
 	public function lister()
 	{
-		Reponse::ok(array_map([$this, 'champsPublics'], CommandeModel::lister()));
+		Reponse::ok(array_map([CommandePresenterV1::class, 'presenter'], CommandeModel::lister()));
 	}
 
 	public function lire($id)
@@ -28,13 +28,7 @@ class CommandeControllerV1
 			Reponse::erreur('Commande introuvable', 404);
 			return;
 		}
-		Reponse::ok($this->champsPublics($commande));
-	}
-
-	private function champsPublics(array $commande): array
-	{
-		unset($commande['user_id']);
-		return $commande;
+		Reponse::ok(CommandePresenterV1::presenter($commande));
 	}
 
 	public function creer()
@@ -77,4 +71,6 @@ class CommandeControllerV1
 		Reponse::ok([], 204);
 
 	}
+
+	
 }

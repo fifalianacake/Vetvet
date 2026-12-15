@@ -27,6 +27,10 @@ use flight\net\Router;
  */
 
 $app->map('notFound', function () use ($app) {
+	if (preg_match('#^/api/v2(/|\?|$)#i', $app->request()->url)) {
+		Reponse::erreurDetaillee('ROUTE_INTROUVABLE', 'Route introuvable', 404);
+		return;
+	}
 	if (preg_match('#^/api(/|\?|$)#i', $app->request()->url)) {
 		Reponse::erreur('Route introuvable', 404);
 		return;
