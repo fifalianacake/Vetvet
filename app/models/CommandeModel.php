@@ -6,17 +6,51 @@ use Flight;
 
 class CommandeModel
 {
-     public const STATUTS = [
+    public const STATUTS = [
         'draft' => 'Brouillon',
         'validated' => 'Validée',
         'delivered' => 'Livrée',
         'cancelled' => 'Annulée'
     ];
-    public static function lister(): array
+    public static function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array
     {
+        $where = "";
+
+        if ($statut !== null) {
+            $where .= " AND statut = :statut";
+        }
         $pdo = Flight::db();
-        return $pdo->query('SELECT * FROM "Order" WHERE deleted_at IS NULL ORDER BY id')
-            ->fetchAll(\PDO::FETCH_ASSOC);
+
+        $sql = 'SELECT * FROM "Order" WHERE deleted_at IS NULL' . $where . ' ORDER by id LIMIT :limite OFFSET :decalage';
+
+        $stmt = $pdo->prepare($sql);
+        if ($statut !== null) {
+            $stmt->bindValue(':statut', $statut);
+        }
+        $stmt->bindValue(':limit', (int) $limite, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', (int) $decalage, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+    }
+    public static function compter(?string $statut = null): int
+    {
+        // TODO
+        $pdo = Flight::db();
+
+        $where = "";
+
+        if ($statut !== null) {
+            $where .= " AND statut = :statut";
+        }
+        $sql = 'SELECT COUNT(*) FROM "Order" WHERE deleted_at IS NULL' . $where;
+        $stmt = $pdo->prepare($sql);
+        if ($statut !== null) {
+            $stmt->bindValue(':statut', $statut);
+        }
+        return (int) $stmt->fetchColumn();
+
     }
 
     public static function trouver(int $id): ?array
