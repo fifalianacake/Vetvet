@@ -128,11 +128,11 @@ L'API renvoie [], un tableau vide, avec un code 200 et l'en tete Content-Type: a
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
-
 Parce que la v1 et la v2 exposent les mêmes données : seul le format de sortie change. Le SQL est écrit une seule fois dans CommandeModel, qui renvoie les lignes brutes de la base. Chaque version a ensuite son présentateur, qui met ces lignes à son format : CommandePresenterV1 garde prix_total et date, CommandePresenterV2 les transforme en montant: {valeur, devise} et date_commande. La pagination et le filtre de la v2 passent par des paramètres facultatifs de lister() : la v1 l'appelle sans paramètre et garde son comportement. Une correction dans une requête profite donc aux deux versions, sans risque d'en oublier une.
+
 **Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
 
-…
+Dans un seul fichier : app/models/CommandeModel.php, dans la méthode valider(). Les contrôleurs de la v1 et de la v2 appellent cette même méthode, donc la nouvelle règle s'applique aux deux versions sans les modifier. Seul l'affichage de l'erreur diffère : la v1 renvoie un simple message (la première erreur), la v2 renvoie le détail de chaque champ dans champs.
 
 **Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
 
