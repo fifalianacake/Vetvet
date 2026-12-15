@@ -111,12 +111,12 @@ HTTP/1.1 204 No Content
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| 1 | Ajouter le champ `email` | Compatible | Un client existant ignore le champ qu'il ne connaît pas, et les champs qu'il lit déjà ne changent pas. |
+| 2 | Renommer `date_cmd` en `date_commande` | Cassant | Un client qui lit `date_cmd` ne trouve plus ce champ : pour lui, c'est une suppression. |
+| 3 | Passer `montant` à un objet `{valeur, devise}` | Cassant | Le type change : un client qui affiche ou additionne `montant` comme un nombre reçoit un objet. |
+| 4 | Ajouter le paramètre facultatif `?statut=` | Compatible | Sans ce paramètre, la même requête donne la même réponse qu'avant. |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` | Cassant | La racine du JSON n'est plus un tableau : un client qui parcourt directement la réponse échoue. |
+| 6 | Renvoyer 404 au lieu d'une liste vide | Cassant | Un client qui traitait `200` et `[]` comme « aucun résultat » passe dans sa gestion d'erreur, alors que rien n'a échoué. |
 
 ---
 
