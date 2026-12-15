@@ -184,9 +184,8 @@ Dans un seul fichier : app/models/CommandeModel.php, dans la méthode valider().
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 |--------|------------|-----------------------------------------------|
-| | | |
-| | | |
-| | | |
+| 2 | `curl` répondait « no URL specified » : la commande contenait `GET /api/v1/commandes` entre backticks, que le shell exécute. | Donner l'URL complète sans backticks : `curl -i http://localhost:8000/api/v1/commandes`. |
+| 7 | En rendant `valider()` plus stricte pour la v2, la v1 a changé : nombres en texte refusés et message d'erreur différent. | Écart trouvé avec `tests/v1.sh`, puis `valider()` corrigée. Question ouverte : modifier en v1 une commande dont le client est supprimé renvoie maintenant 400. |
 
 ---
 
@@ -196,9 +195,8 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
-| | | | | |
-| | | | | |
+| 7 | github copilote  | Écrire `tests/v1.sh`, puis corriger les régressions trouvées dans `valider()` | Utilisée telle quelle | Script lancé par l'IA : 2 écarts trouvés, 15 appels sur 15 identiques après correction |
+| 2 et 7 | Claude  | Réponses aux questions de réflexion (section 4) | reformulée | Liste vide testée par `curl` (`[]`, 200) ; le reste par lecture |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
@@ -210,8 +208,8 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 | Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
 |--------|----------------------------------|----------------------------------------|
-| | | |
-| | | |
+|3903 |  2, 3, 6, 7 (présentateur v1, routes et erreurs v2, tests/v1.sh)|  7 : non-régression et correction de valider()|
+|3910 | 1, 4, 5, 7 (modèle, contrôleur et présentateur v2), 8 | |
 
 ---
 
@@ -219,12 +217,12 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 **Trois notions retenues :**
 
-1. …
-2. …
-3. …
+1. **Séparer les données de leur présentation** : le modèle contient le SQL une seule fois, et chaque version de l'API a son présentateur pour le format JSON.
+2. **Distinguer un changement compatible d'un changement cassant** : ajouter un élément facultatif ne gêne pas les clients, mais renommer un champ, changer un type ou refuser une donnée acceptée avant peut les casser.
+3. **Tester la non-régression** : modifier du code partagé pour la v2 peut changer la v1 sans qu'on le voie. C'est arrivé avec `valider()`, et la comparaison avec les réponses d'avant l'a montré.
 
 **Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
 
-…
+Ajouter une authentification, par exemple un jeton par client. Aujourd'hui, n'importe qui peut lire, créer, modifier ou supprimer des commandes par l'API, alors que les pages web exigent une connexion. Le user_id viendrait alors du compte connecté, et non des données envoyées par le client.
 
 
