@@ -171,12 +171,12 @@ Dans un seul fichier : app/models/CommandeModel.php, dans la méthode valider().
 
 | Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
 |-------------|-----------------------------------------------|-----------------------------|
-| Liste | | |
-| Un élément | | |
-| Élément inexistant (404) | | |
-| Création | | |
-| Validation (400) | | |
-| Suppression | | |
+| Liste | Oui | — |
+| Un élément | Oui | — |
+| Élément inexistant (404) | Oui | — |
+| Création | Non au premier passage, oui après correction | Les nombres envoyés en texte (`"customer_id":"1"`) étaient refusés (400 au lieu de 201) : `CommandeModel::valider()` les accepte de nouveau. |
+| Validation (400) | Non au premier passage, oui après correction | Le message était devenu `customer_id : obligatoire (entier)` : `customer_id : obligatoire` a été rétabli dans `valider()`. |
+| Suppression | Oui | — |
 
 ---
 
