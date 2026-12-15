@@ -2,6 +2,7 @@
 
 namespace app\api\v1;
 
+use app\api\Reponse;
 use app\models\CommandeModel;
 use flight\Engine;
 
@@ -16,17 +17,17 @@ class CommandeControllerV1
 
 	public function lister()
 	{
-		$this->app->json(array_map([$this, 'champsPublics'], CommandeModel::lister()));
+		Reponse::ok(array_map([$this, 'champsPublics'], CommandeModel::lister()));
 	}
 
 	public function lire($id)
 	{
 		$commande = CommandeModel::trouver((int) $id);
 		if ($commande === null) {
-			$this->app->json(['erreur' => 'Commande introuvable'], 404);
+			Reponse::erreur('Commande introuvable', 404);
 			return;
 		}
-		$this->app->json($this->champsPublics($commande));
+		Reponse::ok($this->champsPublics($commande));
 	}
 
 	private function champsPublics(array $commande): array
