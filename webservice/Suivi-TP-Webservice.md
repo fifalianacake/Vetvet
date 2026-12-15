@@ -102,6 +102,11 @@ HTTP/1.1 400 Bad Request
 
 ```
 (commande + réponse)
+curl -i "http://localhost:8000/api/v2/commandes?page=1&limite=5&statut=draft"
+
+{"data":[{"id":22,"customer_id":10,"prix_total":{"valeur":45000,"devise":"MGA"},"statut":"draft","date_commande":"2026-12-04 10:30:00"},{"id":23,"customer_id":7,"prix_total":{"valeur":75000,"devise":"MGA"},"statut":"draft","date_commande":"2026-12-07 09:05:00"},{"id":25,"customer_id":1,"prix_total":{"valeur":15000,"devise":"MGA"},"statut":"draft","date_commande":"2026-12-15 07:02:18"},{"id":26,"customer_id":1,"prix_total":{"valeur":15000,"devise":"MGA"},"statut":"draft","date_commande":"2026-12-15 07:05:06"},{"id":27,"customer_id":1,"prix_total":{"valeur":15000,"devise":"MGA"},"statut":"draft","date_commande":"2026-12-15 07:16:59"}],"meta":{"page":1,"limite":5,"total":5}}
+
+
 ```
 
 ### Partie 8 — En-têtes de dépréciation sur la v1
